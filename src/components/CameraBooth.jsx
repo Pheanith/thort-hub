@@ -443,7 +443,7 @@ export default function CameraBooth({
                 <span className="countdown-number">{countdown}</span>
               </div>
               <span className="countdown-pose-tip">
-                Pose {currentShotIndex} of {targetShotCount}! Strike a pose! ✌️✨
+                Pose {currentShotIndex} of {targetShotCount}! Strike a pose!
               </span>
             </div>
           )}
@@ -509,7 +509,6 @@ export default function CameraBooth({
         {/* Live Filter Bar with Clear "Original (No Filter)" Option */}
         <div className="live-filters-strip">
           <div className="strip-title">
-            <Sparkles size={14} />
             <span>Camera Filter:</span>
           </div>
 
@@ -526,9 +525,8 @@ export default function CameraBooth({
                   }}
                   title={f.subtitle}
                 >
-                  <span>{f.icon}</span>
                   <span>{f.name}</span>
-                  {f.isNone && isSelected && <span className="none-active-tag">✓ Raw</span>}
+                  {f.isNone && isSelected && <span className="none-active-tag">Raw</span>}
                 </button>
               );
             })}
@@ -552,7 +550,7 @@ export default function CameraBooth({
           <div className="booth-live-filmstrip-tray">
             <div className="filmstrip-tray-header">
               <span className="tray-title">
-                📸 Captured Shots ({capturedBatch.length}/{targetShotCount})
+                Captured Shots ({capturedBatch.length}/{targetShotCount})
               </span>
               {capturedBatch.length >= (currentLayout.slots || 1) && (
                 <button className="tray-proceed-btn" onClick={handleFinishEarly}>
@@ -593,7 +591,7 @@ export default function CameraBooth({
                 disabled={isShooting}
                 title="Takes shots in sequence with timer"
               >
-                ⏱️ Auto Timer
+                Auto Timer
               </button>
               <button
                 className={`toggle-option ${shootMode === 'manual' ? 'active' : ''}`}
@@ -604,7 +602,7 @@ export default function CameraBooth({
                 disabled={isShooting}
                 title="Take shots at your own pace with button or Spacebar"
               >
-                📸 Manual Snap
+                Manual Snap
               </button>
             </div>
 
@@ -642,10 +640,10 @@ export default function CameraBooth({
               {isShooting
                 ? `Snapping Shot ${currentShotIndex}/${targetShotCount}...`
                 : shootMode === 'auto'
-                ? `START ${targetShotCount}-SHOT BURST! ✨`
-                : `SNAP SHOT #${capturedBatch.length + 1} (or Spacebar ␣)`}
+                ? `Start ${targetShotCount}-Shot Session`
+                : `Snap Shot #${capturedBatch.length + 1} (or Spacebar)`}
             </span>
-            <span className="spacebar-hint">⌨️ Press Spacebar ␣ to snap at any time!</span>
+            <span className="spacebar-hint">Press Spacebar to snap at any time</span>
 
             {capturedBatch.length >= (currentLayout.slots || 1) && !isShooting && (
               <button
@@ -711,7 +709,7 @@ export default function CameraBooth({
           <div className="sample-quick-banner">
             <span>Don't have a webcam handy?</span>
             <button className="cute-text-btn" onClick={handleUseSample}>
-              Click here to test with cute anime & capybara sample photos 💖
+              Click here to test with sample photos
             </button>
           </div>
         )}

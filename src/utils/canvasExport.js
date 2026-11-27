@@ -12,13 +12,16 @@ export const REAL_FRAME_DIMENSIONS = {
   'scrapbook-story': { width: 810, height: 1440 },
   'bookmark-modern': { width: 576, height: 1728 },
   'maroon-polaroid': { width: 540, height: 1620 },
-  'grunge-chaos': { width: 567, height: 850.5 }
+  'grunge-chaos': { width: 567, height: 850.5 },
+  'playful-brown': { width: 567, height: 850.5 },
+  'pretty-moments': { width: 567, height: 850.5 }
 };
 
+// Newspaper Breaking News frame: viewBox 567x850.5 (3 slots: 2 top columns + 1 wide hero photo)
 export const NEWSPAPER_SLOTS = [
-  { id: 0, x: 24.8, y: 173.93, w: 125.3, h: 203.32 },
-  { id: 1, x: 170.31, y: 141.79, w: 371.11, h: 284.71 },
-  { id: 2, x: 170.31, y: 645.01, w: 285.29, h: 167.83 }
+  { id: 0, x: 33.86, y: 231.80, w: 246.78, h: 157.83 },
+  { id: 1, x: 286.36, y: 231.80, w: 246.78, h: 157.83 },
+  { id: 2, x: 33.86, y: 394.13, w: 499.29, h: 288.96 }
 ];
 
 export const SCRAPBOOK_SLOTS = [
@@ -50,6 +53,16 @@ export const GRUNGE_CHAOS_SLOTS = [
   { id: 3, x: 291.26, y: 138.63, w: 242.7, h: 182.5, rotate: 0 },
   { id: 4, x: 288.95, y: 337.77, w: 242.7, h: 182.5, rotate: -1.47 },
   { id: 5, x: 291.26, y: 531.17, w: 242.7, h: 182.5, rotate: 0 }
+];
+
+// Playful Brown & Pretty Moments collages: viewBox 567x850.5 (6 slots: 2 columns x 3 rows)
+export const PLAYFUL_COLLAGE_SLOTS = [
+  { id: 0, x: 24.73, y: 91.61, w: 249.28, h: 185.91 },
+  { id: 1, x: 292.99, y: 91.61, w: 249.28, h: 185.91 },
+  { id: 2, x: 24.73, y: 294.50, w: 249.28, h: 185.91 },
+  { id: 3, x: 292.99, y: 294.50, w: 249.28, h: 185.91 },
+  { id: 4, x: 24.73, y: 497.59, w: 249.28, h: 185.91 },
+  { id: 5, x: 292.99, y: 497.59, w: 249.28, h: 185.91 }
 ];
 
 export const getRealFrameDimensions = (layoutId, isTwin = false) => {
@@ -127,7 +140,7 @@ export async function renderStripToCanvas({
 
     // 0. Specialized Vintage Newspaper Frame
     if (layout.id === 'vintage-newspaper' || theme.isNewspaperFrame) {
-      const bgImg = await loadImage('/frames/newspaper_bg.jpg');
+      const bgImg = await loadImage('/frames/newspaper_breaking_news_bg.svg');
       if (bgImg) {
         ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
       } else {
@@ -205,7 +218,7 @@ export async function renderStripToCanvas({
       }
 
       // 3. Draw overlay vector artwork & typography
-      const overlayImg = await loadImage('/frames/newspaper_overlay.svg');
+      const overlayImg = await loadImage('/frames/newspaper_breaking_news_overlay.svg');
       if (overlayImg) {
         ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
       }
@@ -545,8 +558,8 @@ export async function renderStripToCanvas({
         if (photoSrc) {
           const img = await loadImage(photoSrc);
           if (img) {
-            if (filter && filter.canvasFilter) {
-              filter.canvasFilter(ctx, 0, 0, slot.w, slot.h);
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
             }
 
             const imgRatio = img.width / img.height;
@@ -608,6 +621,98 @@ export async function renderStripToCanvas({
       const bottomText = formatBottomStationText(caption, dateText);
       ctx.font = '700 13px "Fredoka", sans-serif';
       ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 12);
+
+      ctx.restore();
+      return;
+    }
+
+    if (layout.id === 'playful-brown' || theme.isPlayfulBrownFrame || layout.id === 'pretty-moments' || theme.isPrettyMomentsFrame) {
+      ctx.save();
+      const isPlayful = layout.id === 'playful-brown' || theme.isPlayfulBrownFrame;
+      const bgPath = isPlayful ? '/frames/playful_brown_bg.svg' : '/frames/pretty_moments_bg.svg';
+      const overlayPath = isPlayful ? '/frames/playful_brown_overlay.svg' : '/frames/pretty_moments_overlay.svg';
+
+      // 1. Draw Background
+      const bgImg = await loadImage(bgPath);
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = isPlayful ? '#2a1c18' : '#ffffff';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 6 photo slots
+      for (let i = 0; i < PLAYFUL_COLLAGE_SLOTS.length; i++) {
+        const slot = PLAYFUL_COLLAGE_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.translate(slot.x, slot.y);
+        ctx.beginPath();
+        ctx.rect(0, 0, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = 0;
+            let drawY = 0;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = - (drawW - slot.w) / 2;
+              drawY = 0;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = 0;
+              drawY = - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = isPlayful ? '#3d2b26' : '#f5f5f5';
+          ctx.fillRect(0, 0, slot.w, slot.h);
+
+          const centerX = slot.w / 2;
+          const centerY = slot.h / 2;
+
+          ctx.font = '20px system-ui, sans-serif';
+          ctx.fillStyle = isPlayful ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = isPlayful ? 'rgba(233, 181, 10, 0.85)' : 'rgba(244, 114, 182, 0.85)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 22);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw vector overlay with stickers, borders, texts
+      const overlayImg = await loadImage(overlayPath);
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 12px "Fredoka", sans-serif';
+      ctx.fillStyle = isPlayful ? '#e2d9cf' : '#6b4c6e';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(bottomText, baseWidth / 2, baseHeight - 12);

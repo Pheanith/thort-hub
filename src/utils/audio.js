@@ -1,4 +1,4 @@
-// Web Audio API sound synthesizer - zero external asset dependencies
+33// Web Audio API sound synthesizer - zero external asset dependencies
 let audioCtx = null;
 let soundEnabled = true;
 

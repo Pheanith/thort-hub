@@ -92,9 +92,9 @@ export default function App() {
     setIsSoundMuted(!newState);
     if (newState) {
       playPop();
-      showToast('🔊 Sound effects enabled');
+      showToast('Sound effects enabled');
     } else {
-      showToast('🔇 Sound effects muted');
+      showToast('Sound effects muted');
     }
   };
 
@@ -207,13 +207,13 @@ export default function App() {
     const pool = Array.from({ length: allCapturedPhotos.length }, (_, i) => i);
     const shuffled = pool.sort(() => 0.5 - Math.random());
     setSelectedIndices(shuffled.slice(0, currentLayout.slots));
-    showToast('Shuffled poses selection! 🎲');
+    showToast('Shuffled poses selection');
   };
 
   // Navigation tab switcher that tracks previous tab for memory modal
   const handleTabChange = (newTab) => {
     if ((newTab === 'poses' || newTab === 'editor') && allCapturedPhotos.length === 0) {
-      showToast('📸 Please enter the booth or upload photos first!');
+      showToast('Please enter the booth or upload photos first');
       setActiveTab('booth');
       return;
     }
@@ -254,7 +254,7 @@ export default function App() {
       );
       setSelectedIndices(initialSelected);
       setActiveTab('poses');
-      showToast(`📁 Uploaded ${results.length} photos! Arrange your strip now! ✨`);
+      showToast(`Uploaded ${results.length} photos`);
     });
   };
 
@@ -274,7 +274,7 @@ export default function App() {
     );
     setSelectedIndices(initialSelected);
     setActiveTab('poses'); // Advance directly to Step 3
-    showToast(`📸 ${newPhotos.length} photos captured! Pick your favorite poses!`);
+    showToast(`${newPhotos.length} photos captured`);
   };
 
   // Step 3 -> Step 4: Proceed to Decorator Studio
@@ -289,7 +289,7 @@ export default function App() {
     const saved = await saveSessionVideo({ videoBlob, duration: 10 });
     if (saved) {
       setSavedVideos((prev) => [saved, ...prev]);
-      showToast('📹 Behind-the-scenes video recorded & saved!');
+      showToast('Behind-the-scenes video recorded');
     }
   };
 
@@ -376,7 +376,7 @@ export default function App() {
         setSavedPhotos((prev) => [saved, ...prev]);
       }
 
-      showToast('🎉 Photo strip exported & saved to your Memory Book!');
+      showToast('Photo strip exported and saved to Memory Book');
     } catch (err) {
       console.error('Export error:', err);
       showToast('Export failed. Please try again.');
@@ -390,7 +390,7 @@ export default function App() {
     if (!recordedVideo) return;
     playPop();
     downloadVideoBlob(recordedVideo, `thorthub-bts-moment-${Date.now()}.webm`);
-    showToast('📹 Behind-the-scenes video downloaded!');
+    showToast('Behind-the-scenes video downloaded');
   };
 
   const handleSaveToMemory = async () => {
@@ -421,7 +421,7 @@ export default function App() {
       if (saved) {
         setSavedPhotos((prev) => [saved, ...prev]);
         playSparkleFanfare();
-        showToast('💖 Saved to your Memory Book!');
+        showToast('Saved to Memory Book');
       }
     } catch (e) {
       console.error(e);
@@ -530,9 +530,7 @@ export default function App() {
             <div className="editor-preview-stage-card">
               <div className="editor-preview-header-bar">
                 <div className="showcase-title-group">
-                  <span className="showcase-step-label">
-                    <Sparkles size={14} /> Live Photostrip Studio
-                  </span>
+                  <span className="showcase-step-label">Live Photostrip Studio</span>
                   <h4>{currentTheme.name}</h4>
                   <span className="showcase-meta-tag">
                     {currentLayout.name}

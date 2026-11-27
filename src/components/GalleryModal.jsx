@@ -129,9 +129,9 @@ export default function GalleryModal({
           {activeTab === 'photos' ? (
             savedPhotos.length === 0 ? (
               <div className="empty-memory-state">
-                <span className="empty-emoji">📸</span>
+                <ImageIcon size={36} className="empty-state-icon" />
                 <h4>No saved photo strips yet</h4>
-                <p>Take some cute photos and click "Save to Memory Book" in the editor!</p>
+                <p>Take some photos and click "Save to Memory Book" in the editor!</p>
               </div>
             ) : (
               <div className="memory-photo-grid">
@@ -174,7 +174,7 @@ export default function GalleryModal({
             )
           ) : savedVideos.length === 0 ? (
             <div className="empty-memory-state">
-              <span className="empty-emoji">📹</span>
+              <Video size={36} className="empty-state-icon" />
               <h4>No behind-the-scenes videos recorded</h4>
               <p>Keep "BTS Video ON" in the booth to capture live moments while posing!</p>
             </div>

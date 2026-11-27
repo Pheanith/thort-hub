@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Palette,
   Layout as LayoutIcon,
   Sparkles,
   Sticker,
@@ -17,10 +16,9 @@ import {
   Shuffle,
   Undo2
 } from 'lucide-react';
-import { THEMES, THEME_CATEGORIES, LAYOUTS } from '../data/themes';
+import { THEMES, LAYOUTS } from '../data/themes';
 import { FILTERS } from '../data/filters';
 import { STICKERS, STICKER_CATEGORIES } from '../data/stickers';
-import { ANIME_ART } from '../data/animeArt';
 import { playPop } from '../utils/audio';
 
 export default function EditorControls({
@@ -61,14 +59,8 @@ export default function EditorControls({
   targetedSlot = 0,
   setTargetedSlot = () => {}
 }) {
-  const [activeTab, setActiveTab] = useState(THEMES.length > 1 ? 'themes' : 'filters');
-  const [themeCat, setThemeCat] = useState('all');
+  const [activeTab, setActiveTab] = useState(LAYOUTS.length > 1 ? 'frames' : 'filters');
   const [stickerCat, setStickerCat] = useState('all');
-
-  const filteredThemes =
-    themeCat === 'all'
-      ? THEMES
-      : THEMES.filter((t) => t.category === themeCat);
 
   const filteredStickers =
     stickerCat === 'all'
@@ -96,16 +88,16 @@ export default function EditorControls({
 
       {/* Navigation Pills for Editing Tools */}
       <div className="editor-tab-nav">
-        {THEMES.length > 1 && (
+        {LAYOUTS.length > 1 && (
           <button
-            className={`control-tab-btn ${activeTab === 'themes' ? 'active' : ''}`}
+            className={`control-tab-btn ${activeTab === 'frames' ? 'active' : ''}`}
             onClick={() => {
               playPop();
-              setActiveTab('themes');
+              setActiveTab('frames');
             }}
           >
-            <Palette size={16} />
-            <span>Themes</span>
+            <LayoutIcon size={16} />
+            <span>Frames</span>
           </button>
         )}
         <button
@@ -149,18 +141,6 @@ export default function EditorControls({
           <Camera size={16} />
           <span>Swap Shots</span>
         </button>
-        {LAYOUTS.length > 1 && (
-          <button
-            className={`control-tab-btn ${activeTab === 'layout' ? 'active' : ''}`}
-            onClick={() => {
-              playPop();
-              setActiveTab('layout');
-            }}
-          >
-            <LayoutIcon size={16} />
-            <span>Layout</span>
-          </button>
-        )}
       </div>
 
       {/* Panel Contents */}
@@ -186,7 +166,7 @@ export default function EditorControls({
               </div>
             ) : (
               <div className="filter-original-notice">
-                <span>✨ Using Original Camera Colors (No Filter)</span>
+                <span>Original Camera Colors (No Filter)</span>
               </div>
             )}
 
@@ -202,7 +182,7 @@ export default function EditorControls({
                       setCurrentFilter(flt);
                     }}
                   >
-                    <span className="filter-emoji-badge">{flt.icon}</span>
+                    <span className="filter-color-dot" style={{ background: flt.badgeColor }} />
                     <div className="filter-info-group">
                       <span className="filter-title">
                         {flt.name} {flt.isNone ? '(Default)' : ''}
@@ -299,7 +279,7 @@ export default function EditorControls({
                 <span>Enable Drawing Pen</span>
               </label>
               <span className="doodle-status-hint">
-                {isDoodleActive ? '✏️ Pen Active: Draw signatures or hearts!' : '🔒 Pen Locked'}
+                {isDoodleActive ? 'Drawing active: drag on the strip to draw' : 'Drawing disabled'}
               </span>
             </div>
 
@@ -461,100 +441,18 @@ export default function EditorControls({
           </div>
         )}
 
-        {/* ================= 6. THEMES TAB ================= */}
-        {activeTab === 'themes' && (
+        {/* ================= FRAMES TAB ================= */}
+        {activeTab === 'frames' && (
           <div className="tool-section">
             <div className="section-header-row">
-              <h4>Switch Frame Aesthetic & Studio Theme</h4>
-            </div>
-
-            <div className="theme-category-pills">
-              {THEME_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  className={`category-pill ${themeCat === cat.id ? 'active' : ''}`}
-                  onClick={() => {
-                    playPop();
-                    setThemeCat(cat.id);
-                  }}
-                >
-                  <span>{cat.icon}</span>
-                  <span>{cat.label}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="themes-card-grid">
-              {filteredThemes.map((thm) => {
-                const isSelected = currentTheme.id === thm.id;
-                const artSvg = thm.characterArtKey ? ANIME_ART[thm.characterArtKey] : null;
-
-                return (
-                  <button
-                    key={thm.id}
-                    className={`theme-selection-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => {
-                      playPop();
-                      setCurrentTheme(thm);
-                      if (thm.isNewspaperFrame || thm.id === 'vintage-newspaper-theme') {
-                        const npLayout = LAYOUTS.find((l) => l.id === 'vintage-newspaper');
-                        if (npLayout) setCurrentLayout(npLayout);
-                      } else if (thm.isScrapbookFrame || thm.id === 'scrapbook-story-theme') {
-                        const sbLayout = LAYOUTS.find((l) => l.id === 'scrapbook-story');
-                        if (sbLayout) setCurrentLayout(sbLayout);
-                      } else if (thm.isBookmarkFrame || thm.id === 'bookmark-modern-theme') {
-                        const bmLayout = LAYOUTS.find((l) => l.id === 'bookmark-modern');
-                        if (bmLayout) setCurrentLayout(bmLayout);
-                      } else if (thm.isMaroonPolaroidFrame || thm.id === 'maroon-polaroid-theme') {
-                        const mpLayout = LAYOUTS.find((l) => l.id === 'maroon-polaroid');
-                        if (mpLayout) setCurrentLayout(mpLayout);
-                      } else if (thm.isGrungeChaosFrame || thm.id === 'grunge-chaos-theme') {
-                        const gcLayout = LAYOUTS.find((l) => l.id === 'grunge-chaos');
-                        if (gcLayout) setCurrentLayout(gcLayout);
-                      }
-                    }}
-                    style={{
-                      background: thm.gradient || thm.bg,
-                      color: thm.textColor,
-                      borderColor: isSelected ? thm.accentColor : 'transparent'
-                    }}
-                  >
-                    <div className="theme-card-header">
-                      {artSvg ? (
-                        <div
-                          className="theme-card-mini-art"
-                          dangerouslySetInnerHTML={{ __html: artSvg }}
-                        />
-                      ) : (
-                        <span className="theme-badge-icon">{thm.badge}</span>
-                      )}
-                      <div>
-                        <span className="theme-anime-sub">{thm.animeTitle}</span>
-                        <div className="theme-name-label">{thm.name}</div>
-                      </div>
-                    </div>
-                    {isSelected && (
-                      <span className="selected-check-badge">
-                        <Check size={14} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ================= 7. LAYOUT TAB ================= */}
-        {activeTab === 'layout' && (
-          <div className="tool-section">
-            <div className="section-header-row">
-              <h4>Strip Layout & Format</h4>
+              <h4>Switch Frame Style & Layout</h4>
             </div>
 
             <div className="layouts-option-list">
               {LAYOUTS.map((lyt) => {
                 const isSelected = currentLayout.id === lyt.id;
+                const matchingTheme = THEMES.find((t) => t.id === `${lyt.id}-theme`);
+
                 return (
                   <div
                     key={lyt.id}
@@ -562,53 +460,28 @@ export default function EditorControls({
                     onClick={() => {
                       playPop();
                       setCurrentLayout(lyt);
-                      if (lyt.id === 'vintage-newspaper') {
-                        const npTheme = THEMES.find((t) => t.id === 'vintage-newspaper-theme');
-                        if (npTheme) setCurrentTheme(npTheme);
-                      } else if (lyt.id === 'scrapbook-story') {
-                        const sbTheme = THEMES.find((t) => t.id === 'scrapbook-story-theme');
-                        if (sbTheme) setCurrentTheme(sbTheme);
-                      } else if (lyt.id === 'bookmark-modern') {
-                        const bmTheme = THEMES.find((t) => t.id === 'bookmark-modern-theme');
-                        if (bmTheme) setCurrentTheme(bmTheme);
-                      } else if (lyt.id === 'maroon-polaroid') {
-                        const mpTheme = THEMES.find((t) => t.id === 'maroon-polaroid-theme');
-                        if (mpTheme) setCurrentTheme(mpTheme);
-                      } else if (lyt.id === 'grunge-chaos') {
-                        const gcTheme = THEMES.find((t) => t.id === 'grunge-chaos-theme');
-                        if (gcTheme) setCurrentTheme(gcTheme);
+                      if (matchingTheme) {
+                        setCurrentTheme(matchingTheme);
+                      }
+                      if (lyt.id !== '4-cut-vertical') {
+                        setIsTwin(false);
                       }
                     }}
                   >
-                    <div className="layout-card-icon">{lyt.icon}</div>
                     <div className="layout-card-info">
-                      <span className="layout-card-name">{lyt.name}</span>
-                      <span className="layout-card-desc">{lyt.description}</span>
+                      <div className="layout-card-title-row">
+                        <span className="layout-card-name">{lyt.name}</span>
+                        <span className="layout-poses-badge">{lyt.slots} Poses</span>
+                      </div>
+                      <span className="layout-card-desc">
+                        {matchingTheme?.tagline || lyt.description}
+                      </span>
                     </div>
                     {isSelected && <Check size={18} className="check-icon" />}
                   </div>
                 );
               })}
             </div>
-
-            {currentLayout.id === '4-cut-vertical' && (
-              <div className="twin-strip-toggle-box">
-                <label className="cute-checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={isTwin}
-                    onChange={(e) => {
-                      playPop();
-                      setIsTwin(e.target.checked);
-                    }}
-                  />
-                  <span>👯‍♀️ Twin Strip (Print 2 Copies Side-by-Side!)</span>
-                </label>
-                <p className="twin-hint">
-                  Classic Korean photobooth format: cut down the middle to share with your bestie!
-                </p>
-              </div>
-            )}
           </div>
         )}
       </div>

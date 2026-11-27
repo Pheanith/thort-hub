@@ -52,7 +52,7 @@ export default function StepPosePicker({
         <div className="wizard-step-tag">Step 3 of 4 • Pick & Arrange Poses</div>
         <h2>Pick Your Favorite {currentLayout.slots} Poses For Your Strip</h2>
         <p>
-          You took {allCapturedPhotos.length} shots in the booth! Tap any slot in the strip, then tap a photo below to place or swap it. ✨
+          You took {allCapturedPhotos.length} shots in the booth. Tap any slot in the strip, then tap a photo below to place or swap it.
         </p>
       </div>
 
@@ -62,7 +62,6 @@ export default function StepPosePicker({
           <div className="curation-intro-banner">
             <div className="intro-text-side">
               <div className="intro-badge-pill">
-                <Sparkles size={14} />
                 <span>Selected: {selectedIndices.length} of {currentLayout.slots} Slots Filled</span>
               </div>
               <h3>Review All {allCapturedPhotos.length} Shots</h3>
@@ -103,7 +102,6 @@ export default function StepPosePicker({
                   onClick={onAutoSelectBest}
                   title="Auto select top poses"
                 >
-                  <Sparkle size={13} />
                   <span>Auto-Select Top {currentLayout.slots}</span>
                 </button>
                 <button
@@ -112,7 +110,7 @@ export default function StepPosePicker({
                   title="Shuffle photo selection"
                 >
                   <Shuffle size={13} />
-                  <span>Shuffle 🎲</span>
+                  <span>Shuffle</span>
                 </button>
               </div>
             </div>
@@ -155,7 +153,7 @@ export default function StepPosePicker({
             <div className="slot-framing-adjust-box">
               <div className="framing-header">
                 <span className="framing-label">
-                  ↔️ Adjust Vertical Crop for Slot {targetedSlot + 1}:
+                  Adjust Vertical Crop for Slot {targetedSlot + 1}:
                 </span>
                 <div className="quick-crop-presets">
                   <button

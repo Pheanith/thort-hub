@@ -759,6 +759,16 @@ input, select {
   color: var(--color-blue-accent);
 }
 
+.layout-ratio-badge {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+}
+
 .layout-pick-desc {
   font-size: 11px;
   color: var(--text-muted);
@@ -2157,6 +2167,57 @@ input, select {
   color: #e04538;
 }
 
+/* Playful Brown & Pretty Moments Frame Styling */
+.photobooth-strip-assembly.playful-brown-theme-assembly .photobooth-strip-column,
+.photobooth-strip-assembly.pretty-moments-theme-assembly .photobooth-strip-column,
+.photobooth-strip-column.playful-collage-strip-column {
+  width: 567px;
+  height: 850.5px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.playful-collage-card-slot {
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.playful-collage-card-slot:hover {
+  box-shadow: 0 0 0 2px #0ea5e9, 0 6px 16px rgba(14, 165, 233, 0.3);
+}
+
+.playful-collage-empty-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.layout-playful-brown .playful-collage-empty-placeholder {
+  background: rgba(42, 28, 24, 0.7);
+  border: 1px dashed rgba(243, 176, 50, 0.4);
+}
+
+.layout-pretty-moments .playful-collage-empty-placeholder {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px dashed rgba(244, 114, 182, 0.45);
+}
+
+.layout-playful-brown .playful-collage-empty-placeholder .empty-slot-label {
+  color: #f3b032;
+}
+
+.layout-pretty-moments .playful-collage-empty-placeholder .empty-slot-label {
+  color: #db2777;
+}
+
 /* Authentic Patterns */
 .pattern-checkerboard-overlay {
   position: absolute;
@@ -3103,6 +3164,14 @@ input, select {
 .filter-selector-card.selected {
   background: #f0f9ff;
   border-color: #0ea5e9;
+}
+
+.filter-color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 .filter-info-group {

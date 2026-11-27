@@ -26,11 +26,10 @@ export default function Navbar({
       <div className="navbar-brand" onClick={() => handleTab('layout')}>
         <div className="brand-icon-wrapper">
           <img src="/logo.svg" alt="Thort Hub Logo" className="brand-logo-img" />
-          <span className="brand-sparkle">✨</span>
         </div>
         <div className="brand-text-group">
           <span className="brand-title">Thort Hub</span>
-          <span className="brand-badge">📸 Life4Cuts • Photobooth Studio</span>
+          <span className="brand-badge">Photobooth Studio</span>
         </div>
       </div>
 

@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { LAYOUTS, THEMES, THEME_CATEGORIES } from '../data/themes';
-import { ANIME_ART } from '../data/animeArt';
+import { LAYOUTS, THEMES } from '../data/themes';
 import {
   Camera,
   Check,
   ArrowRight,
   Sparkles,
   Upload,
-  Palette,
   Maximize2,
   X
 } from 'lucide-react';
@@ -30,7 +28,6 @@ export default function StepLayoutSelect({
   onUploadPhotos,
   photoOffsets = []
 }) {
-  const [selectedCat, setSelectedCat] = useState('all');
   const [showFullPageModal, setShowFullPageModal] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(
     typeof window !== 'undefined' ? window.innerHeight : 800
@@ -56,14 +53,21 @@ export default function StepLayoutSelect({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showFullPageModal]);
 
-  const filteredThemes =
-    selectedCat === 'all'
-      ? THEMES
-      : THEMES.filter((t) => t.category === selectedCat);
-
   const handleFileInput = (e) => {
     if (e.target.files && e.target.files.length > 0 && onUploadPhotos) {
       onUploadPhotos(e.target.files);
+    }
+  };
+
+  const handleSelectFrame = (lyt) => {
+    playPop();
+    setCurrentLayout(lyt);
+    if (lyt.id !== '4-cut-vertical') {
+      setIsTwin(false);
+    }
+    const matchingTheme = THEMES.find((t) => t.id === `${lyt.id}-theme`);
+    if (matchingTheme) {
+      setCurrentTheme(matchingTheme);
     }
   };
 
@@ -72,87 +76,51 @@ export default function StepLayoutSelect({
       {/* Step Header */}
       <div className="wizard-step-banner">
         <div className="wizard-step-tag">Step 1 of 4 • Choose Strip Format</div>
-        <h2>Choose Your Strip Format & Entry Mode</h2>
-        <p>Pick your strip layout and twin-print option, then jump into the booth or upload your favorite pictures! ✨</p>
+        <h2>Choose Your Frame Style & Entry Mode</h2>
+        <p>Pick your favorite frame design and pose count, then take photos or upload from your device.</p>
       </div>
 
       <div className="step1-studio-layout">
-        {/* Left Column: Formats & Theme Selection */}
+        {/* Left Column: Formats & Entry Selection */}
         <div className="step1-controls-panel">
-          {/* Section 1: Strip Formats */}
+          {/* Section 1: Choose Frame Style & Layout */}
           <div className="select-column-card">
             <div className="col-header">
               <span className="step-num">1</span>
               <div>
-                <h3>Select Strip Layout</h3>
-                <span className="col-subtitle">Choose how many poses and how your strip is formatted</span>
+                <h3>Select Frame Style & Layout</h3>
+                <span className="col-subtitle">Choose your photostrip design, pose count, and format</span>
               </div>
             </div>
 
             <div className="layout-cards-stack">
               {LAYOUTS.map((lyt) => {
                 const isSelected = currentLayout.id === lyt.id;
+                const matchingTheme = THEMES.find((t) => t.id === `${lyt.id}-theme`);
+
                 return (
                   <div
                     key={lyt.id}
                     className={`layout-pick-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => {
-                      playPop();
-                      setCurrentLayout(lyt);
-                      if (lyt.id !== '4-cut-vertical') {
-                        setIsTwin(false);
-                      }
-                      if (lyt.id === 'vintage-newspaper') {
-                        const npTheme = THEMES.find((t) => t.id === 'vintage-newspaper-theme');
-                        if (npTheme) setCurrentTheme(npTheme);
-                      } else if (lyt.id === 'scrapbook-story') {
-                        const sbTheme = THEMES.find((t) => t.id === 'scrapbook-story-theme');
-                        if (sbTheme) setCurrentTheme(sbTheme);
-                      } else if (lyt.id === 'bookmark-modern') {
-                        const bmTheme = THEMES.find((t) => t.id === 'bookmark-modern-theme');
-                        if (bmTheme) setCurrentTheme(bmTheme);
-                      } else if (lyt.id === 'maroon-polaroid') {
-                        const mpTheme = THEMES.find((t) => t.id === 'maroon-polaroid-theme');
-                        if (mpTheme) setCurrentTheme(mpTheme);
-                      } else if (lyt.id === 'grunge-chaos') {
-                        const gcTheme = THEMES.find((t) => t.id === 'grunge-chaos-theme');
-                        if (gcTheme) setCurrentTheme(gcTheme);
-                      }
-                    }}
+                    onClick={() => handleSelectFrame(lyt)}
                   >
-                    <div className="layout-pick-icon">{lyt.icon}</div>
                     <div className="layout-pick-info">
                       <div className="layout-pick-title-row">
                         <span className="layout-pick-name">{lyt.name}</span>
                         <span className="layout-poses-badge">{lyt.slots} Poses</span>
+                        {lyt.aspectRatio && (
+                          <span className="layout-ratio-badge">{lyt.aspectRatio}</span>
+                        )}
                       </div>
-                      <span className="layout-pick-desc">{lyt.description}</span>
+                      <span className="layout-pick-desc">
+                        {matchingTheme?.tagline || lyt.description}
+                      </span>
                     </div>
                     {isSelected && <Check className="check-badge" size={18} />}
                   </div>
                 );
               })}
             </div>
-
-            {/* Twin Strip Option for 4-Cut */}
-            {currentLayout.id === '4-cut-vertical' && (
-              <div className="twin-strip-box">
-                <label className="cute-checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={isTwin}
-                    onChange={(e) => {
-                      playPop();
-                      setIsTwin(e.target.checked);
-                    }}
-                  />
-                  <span>👯‍♀️ Twin Strip (Print 2 Copies Side-by-Side!)</span>
-                </label>
-                <p className="twin-desc">
-                  Classic Korean photobooth souvenir: cut down the middle with scissors to share with your bestie!
-                </p>
-              </div>
-            )}
           </div>
 
           {/* Section 2: Choose How to Create */}
@@ -168,21 +136,21 @@ export default function StepLayoutSelect({
             <div className="entry-modes-grid">
               <div className="entry-mode-option primary-mode" onClick={onProceedToCamera}>
                 <div className="mode-icon-circle camera-mode">
-                  <Camera size={26} />
+                  <Camera size={24} />
                 </div>
                 <div className="mode-details">
-                  <h4>Live Photo Booth 📸</h4>
-                  <p>Webcam shoot with countdown timer, cute sound effects, mirror mode & BTS video recording</p>
+                  <h4>Live Photo Booth</h4>
+                  <p>Webcam shoot with countdown timer, mirror mode & BTS video recording</p>
                   <span className="mode-action-link">Enter Booth Now →</span>
                 </div>
               </div>
 
               <label className="entry-mode-option upload-mode">
                 <div className="mode-icon-circle upload-mode-icon">
-                  <Upload size={26} />
+                  <Upload size={24} />
                 </div>
                 <div className="mode-details">
-                  <h4>Upload Photos From Device 📁</h4>
+                  <h4>Upload Photos From Device</h4>
                   <p>Use photos from your smartphone or laptop to make a photostrip instantly</p>
                   <span className="mode-action-link">Browse Device Files →</span>
                 </div>
@@ -195,115 +163,15 @@ export default function StepLayoutSelect({
                 />
               </label>
             </div>
-          </div>
 
-          {/* Section 3: Frame Aesthetics & Studio Themes */}
-          <div className="select-column-card themes-column">
-            <div className="col-header">
-              <span className="step-num">3</span>
-              <div>
-                <h3>Vintage Newspaper Studio Frame</h3>
-                <span className="col-subtitle">The Amazing Studio North vintage newsprint collage</span>
-              </div>
-            </div>
-
-            <div className="theme-step-tip">
-              <Palette size={15} />
-              <span>You can freely customize stickers, doodles, and filters in Step 4!</span>
-            </div>
-
-            {/* Category Filter Pills */}
-            {THEME_CATEGORIES.length > 1 && (
-              <div className="theme-category-pills">
-                {THEME_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    className={`category-pill ${selectedCat === cat.id ? 'active' : ''}`}
-                    onClick={() => {
-                      playPop();
-                      setSelectedCat(cat.id);
-                    }}
-                  >
-                    <span>{cat.icon}</span>
-                    <span>{cat.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Themes Grid */}
-            <div className="themes-gallery-grid">
-              {filteredThemes.map((thm) => {
-                const isSelected = currentTheme.id === thm.id;
-                const artSvg = thm.characterArtKey ? ANIME_ART[thm.characterArtKey] : null;
-
-                return (
-                  <div
-                    key={thm.id}
-                    className={`theme-gallery-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => {
-                      playPop();
-                      setCurrentTheme(thm);
-                      if (thm.isNewspaperFrame || thm.id === 'vintage-newspaper-theme') {
-                        const npLayout = LAYOUTS.find((l) => l.id === 'vintage-newspaper');
-                        if (npLayout) setCurrentLayout(npLayout);
-                      } else if (thm.isScrapbookFrame || thm.id === 'scrapbook-story-theme') {
-                        const sbLayout = LAYOUTS.find((l) => l.id === 'scrapbook-story');
-                        if (sbLayout) setCurrentLayout(sbLayout);
-                      } else if (thm.isBookmarkFrame || thm.id === 'bookmark-modern-theme') {
-                        const bmLayout = LAYOUTS.find((l) => l.id === 'bookmark-modern');
-                        if (bmLayout) setCurrentLayout(bmLayout);
-                      } else if (thm.isMaroonPolaroidFrame || thm.id === 'maroon-polaroid-theme') {
-                        const mpLayout = LAYOUTS.find((l) => l.id === 'maroon-polaroid');
-                        if (mpLayout) setCurrentLayout(mpLayout);
-                      } else if (thm.isGrungeChaosFrame || thm.id === 'grunge-chaos-theme') {
-                        const gcLayout = LAYOUTS.find((l) => l.id === 'grunge-chaos');
-                        if (gcLayout) setCurrentLayout(gcLayout);
-                      }
-                    }}
-                    style={{
-                      background: thm.gradient || thm.bg,
-                      color: thm.textColor,
-                      borderColor: isSelected ? thm.accentColor : 'rgba(0,0,0,0.08)'
-                    }}
-                  >
-                    <div className="theme-card-top">
-                      {artSvg ? (
-                        <div
-                          className="theme-card-art-preview"
-                          dangerouslySetInnerHTML={{ __html: artSvg }}
-                        />
-                      ) : (
-                        <div className="theme-card-emoji-preview">{thm.badge}</div>
-                      )}
-
-                      <div className="theme-card-text-block">
-                        <span className="theme-official-anime">{thm.animeTitle}</span>
-                        <h4 className="theme-card-title">{thm.name}</h4>
-                        <span className="theme-card-tagline">{thm.tagline}</span>
-                      </div>
-                    </div>
-
-                    {isSelected && (
-                      <div className="card-selected-ribbon" style={{ background: thm.accentColor }}>
-                        <Check size={14} color="#ffffff" />
-                        <span>SELECTED</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Mobile-only quick proceed bar */}
+            {/* Mobile-only quick proceed button */}
             <div className="mobile-only-proceed-dock">
               <button
                 className="big-proceed-btn choose-poses-forward-btn"
                 onClick={onProceedToCamera}
               >
-                <Camera size={20} />
-                <span>Enter Photo Booth 📸</span>
-                <ArrowRight size={18} />
+                <Camera size={18} />
+                <span>Enter Photo Booth</span>
               </button>
             </div>
           </div>
@@ -314,12 +182,10 @@ export default function StepLayoutSelect({
           <div className="step1-showcase-sticky-card">
             <div className="showcase-header-bar">
               <div className="showcase-title-group">
-                <span className="showcase-step-label">
-                  <Sparkles size={14} /> Live Photostrip Showcase
-                </span>
+                <span className="showcase-step-label">Live Preview</span>
                 <h4>Actual Size Output Preview</h4>
                 <span className="showcase-meta-tag">
-                  {currentLayout.name} • {currentTheme.name}
+                  {currentLayout.name} • {currentLayout.slots} Poses ({currentLayout.aspectRatio})
                 </span>
               </div>
               <button
@@ -347,7 +213,7 @@ export default function StepLayoutSelect({
             >
               <div className="stage-hover-expand-pill">
                 <Maximize2 size={13} />
-                <span>Click for Full Page View 🔍</span>
+                <span>Click for Full View</span>
               </div>
               <PhotoStripPreview
                 photos={displayPhotos}
@@ -369,13 +235,12 @@ export default function StepLayoutSelect({
                 className="big-proceed-btn choose-poses-forward-btn"
                 onClick={onProceedToCamera}
               >
-                <Camera size={20} />
-                <span>Enter Photo Booth Studio 📸</span>
-                <ArrowRight size={18} />
+                <Camera size={18} />
+                <span>Enter Photo Booth Studio</span>
               </button>
               
               <label className="secondary-upload-btn-card">
-                <Upload size={17} />
+                <Upload size={16} />
                 <span>Or Upload Photos from Device</span>
                 <input
                   type="file"
@@ -387,7 +252,7 @@ export default function StepLayoutSelect({
               </label>
 
               <p className="proceed-hint-txt">
-                Pose in the booth or upload your photos. You'll review, crop, and arrange your shots next!
+                Pose in the booth or upload your photos. You'll review, crop, and arrange your shots next.
               </p>
             </div>
           </div>
@@ -401,26 +266,10 @@ export default function StepLayoutSelect({
             <div className="full-page-header">
               <div className="full-page-title-box">
                 <span className="full-page-badge">
-                  {currentLayout.id === 'grunge-chaos' || currentTheme.isGrungeChaosFrame
-                    ? 'PARTNERS IN CHAOS • GRUNGE EDITION'
-                    : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
-                    ? 'MODERN POLAROID • MAROON EDITION'
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame
-                    ? 'MODERN BOOKMARK • BLUE EDITION'
-                    : currentLayout.id === 'scrapbook-story' || currentTheme.isScrapbookFrame
-                    ? 'RETRO SCRAPBOOK • CAMERA EDITION'
-                    : 'THE AMAZING • STUDIO NORTH'}
+                  {currentLayout.name.toUpperCase()} • {currentLayout.slots} POSES
                 </span>
                 <h3>
-                  {currentLayout.id === 'grunge-chaos' || currentTheme.isGrungeChaosFrame
-                    ? 'Grunge Chaos Full Page Preview'
-                    : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
-                    ? 'Maroon Polaroid Full Page Preview'
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame
-                    ? 'Blue Bookmark Full Page Preview'
-                    : currentLayout.id === 'scrapbook-story' || currentTheme.isScrapbookFrame
-                    ? 'Scrapbook Story Full Page Preview'
-                    : 'Vintage Newspaper Full Page Preview'}
+                  {currentLayout.name} Frame Preview
                 </h3>
                 <span className="full-page-scale-tag">
                   {currentLayout.id === 'grunge-chaos' || currentTheme.isGrungeChaosFrame
@@ -483,11 +332,11 @@ export default function StepLayoutSelect({
                 }}
               >
                 <Camera size={18} />
-                <span>Enter Photo Booth Now 📸</span>
+                <span>Enter Photo Booth</span>
               </button>
               <label className="full-page-action-btn secondary">
                 <Upload size={18} />
-                <span>Upload Photos From Device 📁</span>
+                <span>Upload Photos From Device</span>
                 <input
                   type="file"
                   multiple
