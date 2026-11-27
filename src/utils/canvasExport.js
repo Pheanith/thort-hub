@@ -1,0 +1,1073 @@
+// High-resolution Canvas renderer for exporting cute photobooth strips and collages
+import { ANIME_ART } from '../data/animeArt';
+import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from './date';
+
+export const REAL_FRAME_DIMENSIONS = {
+  '4-cut-vertical': { width: 440, height: 1380 },
+  '4-cut-vertical-twin': { width: 900, height: 1380 },
+  '2x2-grid': { width: 840, height: 880 },
+  '6-cut-collage': { width: 840, height: 1260 },
+  'polaroid-single': { width: 520, height: 680 },
+  'vintage-newspaper': { width: 567, height: 850.5 },
+  'scrapbook-story': { width: 810, height: 1440 },
+  'bookmark-modern': { width: 576, height: 1728 },
+  'maroon-polaroid': { width: 540, height: 1620 },
+  'grunge-chaos': { width: 567, height: 850.5 }
+};
+
+export const NEWSPAPER_SLOTS = [
+  { id: 0, x: 24.8, y: 173.93, w: 125.3, h: 203.32 },
+  { id: 1, x: 170.31, y: 141.79, w: 371.11, h: 284.71 },
+  { id: 2, x: 170.31, y: 645.01, w: 285.29, h: 167.83 }
+];
+
+export const SCRAPBOOK_SLOTS = [
+  { id: 0, x: 233.46, y: 259.28, w: 343.07, h: 249 },
+  { id: 1, x: 233.46, y: 587.35, w: 343.07, h: 249 },
+  { id: 2, x: 233.46, y: 914.59, w: 343.07, h: 249 }
+];
+
+// Bookmark frame: viewBox 144x432 scaled ×12 = 1728x5184 — but we use 576x1728 (×4 scale)
+// Slot positions from SVG transforms (×4): slot1 at (14,21)×4, slot2 at (12,223)×4, slot3 at (21,327)×4
+export const BOOKMARK_SLOTS = [
+  { id: 0, x: 56,  y: 84,   w: 436, h: 336 },
+  { id: 1, x: 48,  y: 892,  w: 436, h: 344 },
+  { id: 2, x: 84,  y: 1308, w: 436, h: 340 }
+];
+
+// Maroon Polaroid frame: viewBox 144x432 scaled x3.75 = 540x1620
+export const MAROON_POLAROID_SLOTS = [
+  { id: 0, x: 54, y: 291.66, w: 432, h: 308.71 },
+  { id: 1, x: 54, y: 638.94, w: 432, h: 308.71 },
+  { id: 2, x: 54, y: 972.30, w: 432, h: 308.71 }
+];
+
+// Grunge Chaos frame: viewBox 567x850.5 (6 slots: 2 columns x 3 rows with authentic tilt angles)
+export const GRUNGE_CHAOS_SLOTS = [
+  { id: 0, x: 34.12, y: 137.21, w: 242.7, h: 182.5, rotate: 0.67 },
+  { id: 1, x: 33.04, y: 334.62, w: 242.7, h: 182.5, rotate: 0 },
+  { id: 2, x: 35.35, y: 528.17, w: 242.7, h: 182.5, rotate: 1.43 },
+  { id: 3, x: 291.26, y: 138.63, w: 242.7, h: 182.5, rotate: 0 },
+  { id: 4, x: 288.95, y: 337.77, w: 242.7, h: 182.5, rotate: -1.47 },
+  { id: 5, x: 291.26, y: 531.17, w: 242.7, h: 182.5, rotate: 0 }
+];
+
+export const getRealFrameDimensions = (layoutId, isTwin = false) => {
+  if (isTwin && layoutId === '4-cut-vertical') {
+    return REAL_FRAME_DIMENSIONS['4-cut-vertical-twin'];
+  }
+  return REAL_FRAME_DIMENSIONS[layoutId] || REAL_FRAME_DIMENSIONS['4-cut-vertical'];
+};
+
+// Calculate exact symmetrical scaled dimensions for any preview container
+export const getScaledPreviewDimensions = (layoutId, isTwin = false, maxHeight = 490, maxWidth = 520) => {
+  const real = getRealFrameDimensions(layoutId, isTwin);
+  const scale = Math.min(maxHeight / real.height, maxWidth / real.width, 1);
+  return {
+    baseWidth: real.width,
+    baseHeight: real.height,
+    scale,
+    previewWidth: Math.round(real.width * scale),
+    previewHeight: Math.round(real.height * scale),
+    aspectRatio: real.width / real.height
+  };
+};
+
+export const getAssemblyDimensions = (layoutId, isTwin = false) => {
+  const real = getRealFrameDimensions(layoutId, isTwin);
+  return { width: real.width, minHeight: real.height };
+};
+
+export async function renderStripToCanvas({
+  photos,
+  theme,
+  layout,
+  caption,
+  dateText,
+  filter,
+  stickers = [],
+  doodleCanvas = null,
+  isTwin = false,
+  photoOffsets = []
+}) {
+  const scale = 2; // High resolution 2x export for crisp printing clarity
+  
+  // Base dimensions based on layout format
+  const realDims = getRealFrameDimensions(layout.id, isTwin);
+  const baseWidth = layout.id === '4-cut-vertical' ? 440 : realDims.width;
+  const baseHeight = realDims.height;
+
+  const isTwinVertical = isTwin && layout.id === '4-cut-vertical';
+  const totalWidth = isTwinVertical ? baseWidth * 2 + 20 : baseWidth;
+  const totalHeight = baseHeight;
+
+  // Exact 1:1 base coordinate mapping between preview and export
+  const scaleFactorX = 1;
+  const scaleFactorY = 1;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = totalWidth * scale;
+  canvas.height = totalHeight * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  const loadImage = (src) => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  };
+
+  const renderSingleStrip = async (xOffset) => {
+    ctx.save();
+    ctx.translate(xOffset, 0);
+
+    // 0. Specialized Vintage Newspaper Frame
+    if (layout.id === 'vintage-newspaper' || theme.isNewspaperFrame) {
+      const bgImg = await loadImage('/frames/newspaper_bg.jpg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#f5efe6';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Draw 3 photo slots
+      for (let i = 0; i < NEWSPAPER_SLOTS.length; i++) {
+        const slot = NEWSPAPER_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, slot.w < 150 ? 20 : 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = slot.w < 150 ? '16px system-ui, sans-serif' : '20px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + (slot.w < 150 ? 16 : 22));
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#404040';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(slot.x, slot.y, slot.w, slot.h);
+      }
+
+      // 3. Draw overlay vector artwork & typography
+      const overlayImg = await loadImage('/frames/newspaper_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text and date at the bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 13px "Gaegu", cursive';
+      ctx.fillStyle = '#262626';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 12);
+
+      ctx.restore();
+      return;
+    }
+
+    if (layout.id === 'scrapbook-story' || theme.isScrapbookFrame) {
+      ctx.save();
+
+      // 1. Draw SVG Background (Dark textured background + red photostrip card + CAMERA text)
+      const bgImg = await loadImage('/frames/scrapbook_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#120f12';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+        ctx.fillStyle = '#6e160b';
+        ctx.fillRect(162, 190, 485, 1141);
+      }
+
+      // 2. Render each of the 3 slots with clipping
+      for (let i = 0; i < SCRAPBOOK_SLOTS.length; i++) {
+        const slot = SCRAPBOOK_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.canvasFilter) {
+              filter.canvasFilter(ctx, slot.x, slot.y, slot.w, slot.h);
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '22px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 13px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 24);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw overlay artwork (scalloped postage stamp borders, barcode, tape stickers)
+      const overlayImg = await loadImage('/frames/scrapbook_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text and date at the bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 16px "Gaegu", cursive';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 30);
+
+      ctx.restore();
+      return;
+    }
+
+    if (layout.id === 'bookmark-modern' || theme.isBookmarkFrame) {
+      ctx.save();
+
+      // 1. Draw the full bookmark SVG as background (it contains all frame art)
+      const bookmarkSvg = await loadImage('/frames/source/bookmark_original.svg');
+      if (bookmarkSvg) {
+        ctx.drawImage(bookmarkSvg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#004aad';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 3 photo slots with clipping
+      for (let i = 0; i < BOOKMARK_SLOTS.length; i++) {
+        const slot = BOOKMARK_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.canvasFilter) {
+              filter.canvasFilter(ctx, slot.x, slot.y, slot.w, slot.h);
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '22px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 13px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 24);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw the clean transparent overlay so frame borders cover photo edges
+      const bookmarkOverlayImg = await loadImage('/frames/bookmark_overlay.svg');
+      if (bookmarkOverlayImg) {
+        ctx.globalAlpha = 1;
+        ctx.drawImage(bookmarkOverlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 14px "Fredoka", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);
+      ctx.shadowBlur = 0;
+
+      ctx.restore();
+      return;
+    }
+
+    if (layout.id === 'maroon-polaroid' || theme.isMaroonPolaroidFrame) {
+      ctx.save();
+
+      // 1. Draw Background (Cream #fff9f1)
+      const bgImg = await loadImage('/frames/maroon_polaroid_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#fff9f1';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 3 photo slots with clipping
+      for (let i = 0; i < MAROON_POLAROID_SLOTS.length; i++) {
+        const slot = MAROON_POLAROID_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.canvasFilter) {
+              filter.canvasFilter(ctx, slot.x, slot.y, slot.w, slot.h);
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '22px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 13px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 24);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw vector overlay with maroon borders, header and barcode
+      const overlayImg = await loadImage('/frames/maroon_polaroid_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 15px "Fredoka", sans-serif';
+      ctx.fillStyle = '#6d020a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 24);
+
+      ctx.restore();
+      return;
+    }
+
+    if (layout.id === 'grunge-chaos' || theme.isGrungeChaosFrame) {
+      ctx.save();
+
+      // 1. Draw Background (Authentic White Paper)
+      const bgImg = await loadImage('/frames/grunge_chaos_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 6 photo slots with clipping and authentic tilt angle
+      for (let i = 0; i < GRUNGE_CHAOS_SLOTS.length; i++) {
+        const slot = GRUNGE_CHAOS_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.translate(slot.x, slot.y);
+        if (slot.rotate) {
+          ctx.rotate((slot.rotate * Math.PI) / 180);
+        }
+        ctx.beginPath();
+        ctx.rect(0, 0, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.canvasFilter) {
+              filter.canvasFilter(ctx, 0, 0, slot.w, slot.h);
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = 0;
+            let drawY = 0;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = - (drawW - slot.w) / 2;
+              drawY = 0;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = 0;
+              drawY = - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#f5f5f5';
+          ctx.fillRect(0, 0, slot.w, slot.h);
+
+          const centerX = slot.w / 2;
+          const centerY = slot.h / 2;
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '20px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(193, 40, 45, 0.85)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 22);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw vector overlay with black borders, ripped grunge textures, red banner and graffiti
+      const overlayImg = await loadImage('/frames/grunge_chaos_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 13px "Fredoka", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 12);
+
+      ctx.restore();
+      return;
+    }
+
+    // 1. Draw Outer Frame Background
+    ctx.fillStyle = theme.bg || '#bae6fd';
+    ctx.fillRect(0, 0, baseWidth, baseHeight);
+
+    // Decorative Authentic Patterns
+    if (theme.checkerboardPattern) {
+      // Tanjiro Green & Black checkerboard
+      const size = 18;
+      for (let y = 0; y < baseHeight; y += size) {
+        for (let x = 0; x < baseWidth; x += size) {
+          const isCheck = (Math.floor(x / size) + Math.floor(y / size)) % 2 === 0;
+          ctx.fillStyle = isCheck ? '#2ec4b6' : '#132a13';
+          ctx.fillRect(x, y, size, size);
+        }
+      }
+      ctx.fillStyle = '#1b381b';
+      if (ctx.roundRect) {
+        ctx.roundRect(14, 14, baseWidth - 28, baseHeight - 28, 16);
+      } else {
+        ctx.rect(14, 14, baseWidth - 28, baseHeight - 28);
+      }
+      ctx.fill();
+    } else if (theme.asanohaPattern) {
+      // Nezuko Pink Asanoha geometric star pattern
+      ctx.fillStyle = '#ffcad4';
+      ctx.fillRect(0, 0, baseWidth, baseHeight);
+      const size = 24;
+      ctx.fillStyle = 'rgba(255, 77, 109, 0.22)';
+      for (let y = 0; y < baseHeight; y += size) {
+        for (let x = 0; x < baseWidth; x += size) {
+          ctx.beginPath();
+          ctx.arc(x + size / 2, y + size / 2, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (theme.gingham) {
+      if (theme.gingham === 'trio') {
+        const grad = ctx.createLinearGradient(0, 0, 0, baseHeight);
+        grad.addColorStop(0, '#f2fbf5');
+        grad.addColorStop(0.48, '#f0f7ff');
+        grad.addColorStop(1, '#fff1f2');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.07)';
+        ctx.lineWidth = 1.5;
+        const gSize = 28;
+        ctx.beginPath();
+        for (let y = 0; y < baseHeight; y += gSize) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(baseWidth, y);
+        }
+        for (let x = 0; x < baseWidth; x += gSize) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, baseHeight);
+        }
+        ctx.stroke();
+      } else {
+        // Draw delicate modern Korean pastel micro-grid
+        let bgColor = '#ffffff';
+        let lineColor = 'rgba(244, 63, 94, 0.09)';
+        if (theme.gingham === 'bubbles') {
+          bgColor = '#f0f7ff';
+          lineColor = 'rgba(14, 165, 233, 0.09)';
+        } else if (theme.gingham === 'blossom') {
+          bgColor = '#fff1f2';
+          lineColor = 'rgba(244, 63, 94, 0.09)';
+        } else if (theme.gingham === 'buttercup') {
+          bgColor = '#f2fbf5';
+          lineColor = 'rgba(16, 185, 129, 0.09)';
+        }
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 1.5;
+        const gSize = 28;
+        ctx.beginPath();
+        for (let y = 0; y < baseHeight; y += gSize) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(baseWidth, y);
+        }
+        for (let x = 0; x < baseWidth; x += gSize) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, baseHeight);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // 2. Draw Top Header
+    const isPolaroid = layout.id === 'polaroid-single';
+    const headerHeight = theme.isCanvaFrame ? 120 : (isPolaroid ? 60 : 80);
+    const footerHeight = theme.isCanvaFrame ? 110 : (isPolaroid ? 80 : 60);
+    const availableHeight = baseHeight - headerHeight - footerHeight;
+
+    // Draw Canva Vintage Cinema Ticket Header
+    if (theme.isCanvaFrame) {
+      const ticketHeaderImg = await loadImage('/frames/vintage_ticket_header.png');
+      if (ticketHeaderImg) {
+        const maxHH = headerHeight - 16;
+        const maxHW = baseWidth - 44;
+        const ratio = ticketHeaderImg.width / ticketHeaderImg.height;
+        let hH = maxHH;
+        let hW = hH * ratio;
+        if (hW > maxHW) {
+          hW = maxHW;
+          hH = hW / ratio;
+        }
+        const hY = (headerHeight - hH) / 2;
+        ctx.drawImage(ticketHeaderImg, (baseWidth - hW) / 2, hY, hW, hH);
+      }
+    } else {
+      const characterArtSvg = theme.characterArtKey ? ANIME_ART[theme.characterArtKey] : null;
+      const headerText = theme.headerText;
+      const headerSub = theme.headerSub;
+
+      if (characterArtSvg && headerText) {
+        const artUrl = `data:image/svg+xml;utf8,${encodeURIComponent(characterArtSvg)}`;
+        const artImg = await loadImage(artUrl);
+        const artSize = 44;
+        const gap = 12;
+        ctx.font = '800 20px "Outfit", sans-serif';
+        const textMetrics = ctx.measureText(headerText);
+        const totalW = artSize + gap + textMetrics.width;
+        const startX = (baseWidth - totalW) / 2;
+        const centerY = headerHeight / 2;
+
+        if (artImg) {
+          ctx.drawImage(artImg, startX, centerY - artSize / 2, artSize, artSize);
+        }
+        ctx.fillStyle = theme.textColor || '#1e3a8a';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(headerText, startX + artSize + gap, centerY);
+      } else if (headerText) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const centerY = headerHeight / 2;
+
+        if (headerSub) {
+          ctx.font = '800 19px "Outfit", sans-serif';
+          ctx.fillStyle = theme.textColor || '#1e3a8a';
+          ctx.fillText(headerText, baseWidth / 2, centerY - 8);
+
+          ctx.font = '700 8.5px "Outfit", sans-serif';
+          ctx.fillStyle = theme.textColor || '#1e3a8a';
+          ctx.globalAlpha = 0.7;
+          ctx.fillText(headerSub, baseWidth / 2, centerY + 11);
+          ctx.globalAlpha = 1.0;
+        } else {
+          ctx.font = '800 20px "Outfit", sans-serif';
+          ctx.fillStyle = theme.textColor || '#1e3a8a';
+          ctx.fillText(headerText, baseWidth / 2, centerY);
+        }
+      }
+    }
+
+    // 3. Determine photo slots
+    const slots = [];
+    if (layout.id === '4-cut-vertical') {
+      const slotWidth = baseWidth - 44;
+      const slotHeight = (availableHeight - 3 * 14) / 4;
+      for (let i = 0; i < 4; i++) {
+        slots.push({
+          x: 22,
+          y: headerHeight + i * (slotHeight + 14),
+          w: slotWidth,
+          h: slotHeight,
+          radius: 6
+        });
+      }
+    } else if (layout.id === '2x2-grid') {
+      const gap = 16;
+      const slotWidth = (baseWidth - 48 - gap) / 2;
+      const slotHeight = (availableHeight - gap) / 2;
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          slots.push({
+            x: 24 + c * (slotWidth + gap),
+            y: headerHeight + r * (slotHeight + gap),
+            w: slotWidth,
+            h: slotHeight,
+            radius: 6
+          });
+        }
+      }
+    } else if (layout.id === '6-cut-collage') {
+      const gap = 14;
+      const slotWidth = (baseWidth - 44 - gap) / 2;
+      const slotHeight = (availableHeight - 2 * gap) / 3;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 2; c++) {
+          slots.push({
+            x: 22 + c * (slotWidth + gap),
+            y: headerHeight + r * (slotHeight + gap),
+            w: slotWidth,
+            h: slotHeight,
+            radius: 6
+          });
+        }
+      }
+    } else if (layout.id === 'polaroid-single') {
+      const slotWidth = baseWidth - 44;
+      const slotHeight = availableHeight;
+      slots.push({
+        x: 22,
+        y: headerHeight,
+        w: slotWidth,
+        h: slotHeight,
+        radius: 6
+      });
+    }
+
+    // 4. Render Photo Cards
+    for (let i = 0; i < slots.length; i++) {
+      const slot = slots[i];
+      const photoSrc = photos && photos[i];
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = theme.borderColor || '#e2e8f0';
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(slot.x, slot.y, slot.w, slot.h, slot.radius);
+      } else {
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner photo padding for authentic Polaroid white border & bottom chin (only on polaroid-single layout)
+      const isPolaroidStyle = theme.polaroidStyle && layout.id === 'polaroid-single';
+      const padX = isPolaroidStyle ? 6 : 0;
+      const padTop = isPolaroidStyle ? 6 : 0;
+      const padBottom = isPolaroidStyle ? 20 : 0;
+      const innerX = slot.x + padX;
+      const innerY = slot.y + padTop;
+      const innerW = slot.w - 2 * padX;
+      const innerH = slot.h - padTop - padBottom;
+
+      if (photoSrc) {
+        const img = await loadImage(photoSrc);
+        if (img) {
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(innerX, innerY, innerW, innerH, isPolaroidStyle ? 3 : slot.radius);
+          } else {
+            ctx.rect(innerX, innerY, innerW, innerH);
+          }
+          ctx.clip();
+
+          // Apply Canvas filter if any (and not none)
+          if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+            ctx.filter = filter.canvasFilter;
+          }
+
+          const imgRatio = img.width / img.height;
+          const slotRatio = innerW / innerH;
+          let drawW = innerW;
+          let drawH = innerH;
+          let drawX = innerX;
+          let drawY = innerY;
+
+          const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+          if (imgRatio > slotRatio) {
+            drawW = innerH * imgRatio;
+            drawX = innerX - (drawW - innerW) / 2;
+            drawY = innerY;
+          } else {
+            drawH = innerW / imgRatio;
+            drawX = innerX;
+            drawY = innerY - (drawH - innerH) * yPct;
+          }
+
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          ctx.restore();
+        }
+      } else {
+        // Draw empty slot placeholder
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(innerX, innerY, innerW, innerH, isPolaroidStyle ? 3 : slot.radius);
+        } else {
+          ctx.rect(innerX, innerY, innerW, innerH);
+        }
+        ctx.fill();
+
+        const centerX = innerX + innerW / 2;
+        const centerY = innerY + innerH / 2;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY - 14, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '22px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('📷', centerX, centerY - 14);
+
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+        ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 30);
+      }
+
+      if (isPolaroidStyle) {
+        // Draw delicate hand-drawn heart ♡ on Polaroid bottom chin
+        ctx.font = '13px "Fredoka", sans-serif';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.textAlign = 'right';
+        ctx.fillText('♡', slot.x + slot.w - 8, slot.y + slot.h - 5);
+      }
+    }
+
+    // 5. Draw Footer
+    if (theme.isCanvaFrame) {
+      const ticketFooterImg = await loadImage('/frames/vintage_ticket_footer.png');
+      const hasCaption = caption && caption.trim();
+      const footerTop = baseHeight - footerHeight;
+      if (ticketFooterImg) {
+        const maxFH = hasCaption ? 62 : 82;
+        const maxFW = baseWidth - 44;
+        const ratio = ticketFooterImg.width / ticketFooterImg.height;
+        let fH = maxFH;
+        let fW = fH * ratio;
+        if (fW > maxFW) {
+          fW = maxFW;
+          fH = fW / ratio;
+        }
+        if (hasCaption) {
+          ctx.font = 'bold 18px "Fredoka", sans-serif';
+          ctx.fillStyle = theme.textColor || '#2c1203';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(caption.trim(), baseWidth / 2, footerTop + 24);
+          ctx.drawImage(ticketFooterImg, (baseWidth - fW) / 2, footerTop + 36, fW, fH);
+        } else {
+          const fY = footerTop + (footerHeight - fH) / 2;
+          ctx.drawImage(ticketFooterImg, (baseWidth - fW) / 2, fY, fW, fH);
+        }
+      }
+    } else {
+      const footerCenterY = baseHeight - footerHeight / 2;
+      const stationTitle = (caption || DEFAULT_STATION_CAPTION).trim();
+      const dateStr = dateText || getStationDateStr();
+
+      ctx.font = '700 17px "Gaegu", cursive';
+      ctx.fillStyle = theme.textColor || '#333';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(stationTitle, baseWidth / 2, footerCenterY - 18);
+
+      // Draw authentic photobooth barcode
+      const barTop = footerCenterY - 3;
+      const barH = 14;
+      const barW = 120;
+      const barX = (baseWidth - barW) / 2;
+      ctx.fillStyle = theme.textColor || '#333';
+      ctx.globalAlpha = 0.75;
+      const barPattern = [3, 2, 1.5, 2, 4, 2, 2, 2, 1, 2, 3, 3, 2, 3, 4, 3, 1, 3, 3, 2, 2, 3, 1.5, 2.5, 4, 3, 2, 2, 3, 2.5, 1, 3, 3.5, 2.5, 2, 3, 4, 3, 1.5, 2.5, 3, 3, 2, 3, 3.5, 2.5, 1, 3, 4, 3, 2, 3, 3, 2];
+      let curX = barX;
+      for (let b = 0; b < barPattern.length && curX < barX + barW; b += 2) {
+        const bw = barPattern[b];
+        const gap = barPattern[b + 1] || 2;
+        ctx.fillRect(curX, barTop, bw, barH);
+        curX += bw + gap;
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Serial & Date row
+      ctx.font = '700 8.5px "Outfit", monospace';
+      ctx.fillStyle = theme.textColor || '#666';
+      ctx.globalAlpha = 0.65;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`NO. ${dateStr.replace(/\./g, '-')} • ${dateStr}`, baseWidth / 2, barTop + barH + 9);
+      ctx.globalAlpha = 1.0;
+    }
+
+    ctx.restore();
+  };
+
+  await renderSingleStrip(0);
+
+  if (isTwinVertical) {
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(baseWidth + 10, 20);
+    ctx.lineTo(baseWidth + 10, baseHeight - 20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Scissors label in center of cut line
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✂️', baseWidth + 10, baseHeight / 2);
+
+    await renderSingleStrip(baseWidth + 20);
+  }
+
+  // 6. Draw User Stickers with mathematically mapped coordinates
+  if (stickers && stickers.length > 0) {
+    for (const stk of stickers) {
+      const svgUrl = `data:image/svg+xml;utf8,${encodeURIComponent(stk.svg)}`;
+      const stkImg = await loadImage(svgUrl);
+      if (stkImg) {
+        ctx.save();
+        const exportX = stk.x * scaleFactorX;
+        const exportY = stk.y * scaleFactorY;
+        const exportSize = (stk.size || 70) * scaleFactorX;
+        ctx.translate(exportX, exportY);
+        ctx.rotate((stk.rotation || 0) * (Math.PI / 180));
+        ctx.drawImage(stkImg, -exportSize / 2, -exportSize / 2, exportSize, exportSize);
+        ctx.restore();
+      }
+    }
+  }
+
+  // 7. Draw User Doodles perfectly mapped
+  if (doodleCanvas) {
+    ctx.drawImage(doodleCanvas, 0, 0, totalWidth, totalHeight);
+  }
+
+  return canvas.toDataURL('image/png', 0.95);
+}
+
+export function downloadDataUrl(dataUrl, filename = 'thorthub-photobooth.png') {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export function downloadVideoBlob(blob, filename = 'thorthub-bts-moment.webm') {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
