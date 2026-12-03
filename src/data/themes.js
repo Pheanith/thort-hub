@@ -189,6 +189,27 @@ export const THEMES = [
     isDenimFriendsFrame: true,
     overlaySvg: '/frames/denim_friends_overlay.svg',
     bgSvg: '/frames/denim_friends_bg.svg'
+  },
+  {
+    id: 'music-day-theme',
+    category: 'music',
+    name: 'Music Day',
+    animeTitle: 'MUSIC DAY',
+    characterName: 'Music Day',
+    tagline: 'Playful yellow & orange music strip • 4 photos',
+    bg: '#facc15',
+    cardBg: '#ffffff',
+    textColor: '#141414',
+    accentColor: '#f97316',
+    borderColor: '#f97316',
+    stripBorder: '#f97316',
+    description: 'Yellow, white & orange playful Music Day bookmark with 4 photo slots',
+    headerText: 'MUSIC DAY',
+    headerSub: 'PLAYFUL EDITION • 2026',
+    footerText: 'Stories Worth Keeping ★ 2026',
+    isMusicDayFrame: true,
+    overlaySvg: '/frames/music_day_overlay.svg',
+    bgSvg: '/frames/music_day_bg.svg'
   }
 ];
 
@@ -261,6 +282,14 @@ export const LAYOUTS = [
     id: 'denim-friends',
     name: 'Denim Friends',
     description: 'Blue denim retro polka-dot bookmark (4 photos)',
+    slots: 4,
+    aspectRatio: '1:3',
+    isTwinAvailable: false,
+  },
+  {
+    id: 'music-day',
+    name: 'Music Day',
+    description: 'Playful yellow & orange music bookmark (4 photos)',
     slots: 4,
     aspectRatio: '1:3',
     isTwinAvailable: false,

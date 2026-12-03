@@ -5,7 +5,8 @@ import {
   Shuffle,
   Image as ImageIcon,
   RefreshCw,
-  Palette
+  Palette,
+  Crop
 } from 'lucide-react';
 import { playPop } from '../../utils/audio';
 import { LAYOUTS } from '../../data/themes';
@@ -29,7 +30,8 @@ export default function StepPosePicker({
   onProceedToEditor,
   onRetakePhotos,
   photoOffsets = [],
-  onUpdatePhotoOffset
+  onUpdatePhotoOffset,
+  onCropPhoto
 }) {
   const [targetedSlot, setTargetedSlot] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(
@@ -221,6 +223,21 @@ export default function StepPosePicker({
                         style={{ filter: currentFilter?.cssFilter || 'none' }}
                       />
                       <span className="shot-number-tag">Shot #{idx + 1}</span>
+
+                      {onCropPhoto && (
+                        <button
+                          type="button"
+                          className="shot-crop-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCropPhoto(idx);
+                          }}
+                          title={`Crop Shot #${idx + 1} to fit frame`}
+                        >
+                          <Crop size={12} />
+                          <span>Crop</span>
+                        </button>
+                      )}
 
                       {isSelected && (
                         <div className="shot-assigned-badge">

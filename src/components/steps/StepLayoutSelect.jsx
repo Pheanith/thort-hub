@@ -27,9 +27,17 @@ export default function StepLayoutSelect({
   photoOffsets = []
 }) {
   const [showFullPageModal, setShowFullPageModal] = useState(false);
+  const [poseFilter, setPoseFilter] = useState('all');
   const [viewportHeight, setViewportHeight] = useState(
     typeof window !== 'undefined' ? window.innerHeight : 800
   );
+
+  // Dynamically derive pose filter tabs from available LAYOUTS so future frames work automatically
+  const uniquePoseCounts = Array.from(new Set(LAYOUTS.map((l) => l.slots))).sort((a, b) => a - b);
+  const filteredLayouts =
+    poseFilter === 'all'
+      ? LAYOUTS
+      : LAYOUTS.filter((l) => l.slots === poseFilter);
 
   useEffect(() => {
     const handleResize = () => setViewportHeight(window.innerHeight);
@@ -91,86 +99,101 @@ export default function StepLayoutSelect({
               </div>
             </div>
 
-            <div className="layout-cards-stack">
-              {LAYOUTS.map((lyt) => {
+            {/* Dynamic Pose-Count Filter Pills */}
+            <div className="frame-filter-pills" role="tablist" aria-label="Filter frames by pose count">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={poseFilter === 'all'}
+                className={`frame-filter-pill ${poseFilter === 'all' ? 'active' : ''}`}
+                onClick={() => {
+                  playPop();
+                  setPoseFilter('all');
+                }}
+              >
+                All <span className="frame-filter-count">{LAYOUTS.length}</span>
+              </button>
+              {uniquePoseCounts.map((cnt) => {
+                const countInGroup = LAYOUTS.filter((l) => l.slots === cnt).length;
+                return (
+                  <button
+                    key={cnt}
+                    type="button"
+                    role="tab"
+                    aria-selected={poseFilter === cnt}
+                    className={`frame-filter-pill ${poseFilter === cnt ? 'active' : ''}`}
+                    onClick={() => {
+                      playPop();
+                      setPoseFilter(cnt);
+                    }}
+                  >
+                    {cnt} Poses <span className="frame-filter-count">{countInGroup}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Compact 2-Column Scrollable Frame Picker */}
+            <div className="layout-cards-grid-scroll">
+              {filteredLayouts.map((lyt) => {
                 const isSelected = currentLayout.id === lyt.id;
                 const matchingTheme = THEMES.find((t) => t.id === `${lyt.id}-theme`);
+                const bgUrl = matchingTheme?.bgSvg || matchingTheme?.bgTexture || null;
+                const overlayUrl = matchingTheme?.overlaySvg || null;
 
                 return (
-                  <div
+                  <button
                     key={lyt.id}
-                    className={`layout-pick-card ${isSelected ? 'selected' : ''}`}
+                    type="button"
+                    className={`layout-pick-card compact-frame-card ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleSelectFrame(lyt)}
+                    title={matchingTheme?.tagline || lyt.description}
                   >
+                    <div
+                      className="frame-mini-thumb-tile"
+                      aria-hidden="true"
+                    >
+                      <div
+                        className={`frame-mini-strip-art ratio-${(lyt.aspectRatio || '1:3').replace(':', '-')}`}
+                        style={{ backgroundColor: matchingTheme?.bg || '#ffffff' }}
+                      >
+                        {bgUrl && (
+                          <img
+                            src={bgUrl}
+                            alt=""
+                            className="frame-mini-layer"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
+                        {overlayUrl && (
+                          <img
+                            src={overlayUrl}
+                            alt=""
+                            className="frame-mini-layer"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
+                      </div>
+                    </div>
                     <div className="layout-pick-info">
-                      <div className="layout-pick-title-row">
-                        <span className="layout-pick-name">{lyt.name}</span>
+                      <span className="layout-pick-name">{lyt.name}</span>
+                      <div className="layout-pick-meta-row">
                         <span className="layout-poses-badge">{lyt.slots} Poses</span>
                         {lyt.aspectRatio && (
                           <span className="layout-ratio-badge">{lyt.aspectRatio}</span>
                         )}
                       </div>
-                      <span className="layout-pick-desc">
-                        {matchingTheme?.tagline || lyt.description}
-                      </span>
                     </div>
-                    {isSelected && <Check className="check-badge" size={18} />}
-                  </div>
+                    {isSelected && (
+                      <span className="compact-check-circle" aria-label="Selected">
+                        <Check size={13} strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
                 );
               })}
-            </div>
-          </div>
-
-          {/* Section 2: Choose How to Create */}
-          <div className="select-column-card entry-mode-card">
-            <div className="col-header">
-              <span className="step-num">2</span>
-              <div>
-                <h3>Choose Photo Method</h3>
-                <span className="col-subtitle">Live interactive booth or upload your own pictures</span>
-              </div>
-            </div>
-
-            <div className="entry-modes-grid">
-              <div className="entry-mode-option primary-mode" onClick={onProceedToCamera}>
-                <div className="mode-icon-circle camera-mode">
-                  <Camera size={24} />
-                </div>
-                <div className="mode-details">
-                  <h4>Live Photo Booth</h4>
-                  <p>Webcam shoot with countdown timer, mirror mode & BTS video recording</p>
-                  <span className="mode-action-link">Enter Booth Now →</span>
-                </div>
-              </div>
-
-              <label className="entry-mode-option upload-mode">
-                <div className="mode-icon-circle upload-mode-icon">
-                  <Upload size={24} />
-                </div>
-                <div className="mode-details">
-                  <h4>Upload Photos From Device</h4>
-                  <p>Use photos from your smartphone or laptop to make a photostrip instantly</p>
-                  <span className="mode-action-link">Browse Device Files →</span>
-                </div>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleFileInput}
-                  style={{ display: 'none' }}
-                />
-              </label>
-            </div>
-
-            {/* Mobile-only quick proceed button */}
-            <div className="mobile-only-proceed-dock">
-              <button
-                className="big-proceed-btn choose-poses-forward-btn"
-                onClick={onProceedToCamera}
-              >
-                <Camera size={18} />
-                <span>Enter Photo Booth</span>
-              </button>
             </div>
           </div>
         </div>
@@ -274,7 +297,7 @@ export default function StepLayoutSelect({
                     ? '100% Full Resolution Scale • 567 × 850.5 px'
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? '100% Full Resolution Scale • 540 × 1620 px'
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame || currentLayout.id === 'music-day' || currentTheme.isMusicDayFrame
                     ? '100% Full Resolution Scale • 576 × 1728 px'
                     : currentLayout.id === 'scrapbook-story' || currentTheme.isScrapbookFrame
                     ? '100% Full Resolution Scale • 810 × 1440 px'
@@ -305,7 +328,7 @@ export default function StepLayoutSelect({
                     ? 660
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? 700
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame || currentLayout.id === 'music-day' || currentTheme.isMusicDayFrame
                     ? 720
                     : 740
                 }
@@ -314,7 +337,7 @@ export default function StepLayoutSelect({
                     ? 420
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? 280
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame || currentLayout.id === 'music-day' || currentTheme.isMusicDayFrame
                     ? 260
                     : 560
                 }

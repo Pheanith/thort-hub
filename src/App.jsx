@@ -8,6 +8,7 @@ import PhotoStripPreview from './components/editor/PhotoStripPreview';
 import EditorControls from './components/editor/EditorControls';
 import GalleryModal from './components/modals/GalleryModal';
 import ExportModal from './components/modals/ExportModal';
+import PhotoCropModal from './components/modals/PhotoCropModal';
 import { THEMES, LAYOUTS } from './data/themes';
 import { FILTERS } from './data/filters';
 import { SAMPLE_PHOTOS } from './data/samplePhotos';
@@ -15,7 +16,8 @@ import {
   renderStripToCanvas,
   downloadDataUrl,
   downloadVideoBlob,
-  isMobileOrTabletDevice
+  isMobileOrTabletDevice,
+  getSlotAspectRatio
 } from './utils/canvasExport';
 import { DEFAULT_STATION_CAPTION, getStationDateStr } from './utils/date';
 import {
@@ -45,8 +47,12 @@ export default function App() {
 
   // Photos & BTS Video (starts empty so Step 1 shows sleek faded camera placeholders)
   const [allCapturedPhotos, setAllCapturedPhotos] = useState([]);
+  const [originalCapturedPhotos, setOriginalCapturedPhotos] = useState([]);
   const [selectedIndices, setSelectedIndices] = useState([]);
   const [recordedVideo, setRecordedVideo] = useState(null);
+
+  // Active manual crop modal state: { photoIdx, slotIdx }
+  const [cropSession, setCropSession] = useState(null);
 
   // Filters & Customizations
   const [currentFilter, setCurrentFilter] = useState(FILTERS[0]); // 'none' Original (No Filter)
@@ -244,7 +250,7 @@ export default function App() {
     });
   };
 
-  // Direct photo upload from device files
+  // Direct photo upload from device files (auto-crop by default; users can manually crop in Step 3 or Step 4)
   const handleDirectUpload = (files) => {
     const fileList = Array.from(files || []);
     if (!fileList.length) return;
@@ -259,6 +265,7 @@ export default function App() {
 
     Promise.all(readers).then((results) => {
       setAllCapturedPhotos(results);
+      setOriginalCapturedPhotos(results);
       const slots = currentLayout.slots;
       const initialSelected = Array.from(
         { length: Math.min(slots, results.length) },
@@ -270,6 +277,48 @@ export default function App() {
     });
   };
 
+  // Open manual cropper for any photo (from Step 3 or Step 4)
+  const handleOpenSingleCrop = (photoIdx, slotIdx = null) => {
+    if (photoIdx === undefined || photoIdx === null || !allCapturedPhotos[photoIdx]) return;
+    playPop();
+    const resolvedSlot = slotIdx !== null ? slotIdx : Math.max(0, selectedIndices.indexOf(photoIdx));
+    setCropSession({
+      photoIdx,
+      slotIdx: resolvedSlot
+    });
+  };
+
+  const handleApplyCropResult = (croppedDataUrl) => {
+    if (!cropSession) return;
+    const { photoIdx, slotIdx } = cropSession;
+    setAllCapturedPhotos((prev) => {
+      const next = [...prev];
+      next[photoIdx] = croppedDataUrl;
+      return next;
+    });
+    // Reset vertical offset for this slot so the exact manual crop renders centered
+    handleUpdatePhotoOffset(slotIdx, 50);
+    setCropSession(null);
+    showToast(`Slot ${slotIdx + 1} cropped`);
+  };
+
+  const handleResetPhotoToAutoCrop = (photoIdx, slotIdx = null) => {
+    if (photoIdx === undefined || photoIdx === null) return;
+    const orig = originalCapturedPhotos[photoIdx];
+    if (orig) {
+      setAllCapturedPhotos((prev) => {
+        const next = [...prev];
+        next[photoIdx] = orig;
+        return next;
+      });
+    }
+    if (slotIdx !== null) {
+      handleUpdatePhotoOffset(slotIdx, 50);
+    }
+    setCropSession(null);
+    showToast('Reset to Auto-Crop');
+  };
+
   // Step 1 -> Step 2: Proceed to Camera Booth
   const handleProceedToCamera = () => {
     playPop();
@@ -279,6 +328,7 @@ export default function App() {
   // Step 2 -> Step 3: When photos captured in CameraBooth, proceed directly to Step 3: Pick Poses!
   const handlePhotosCaptured = (newPhotos) => {
     setAllCapturedPhotos(newPhotos);
+    setOriginalCapturedPhotos(newPhotos);
     const slots = currentLayout.slots;
     const initialSelected = Array.from(
       { length: Math.min(slots, newPhotos.length) },
@@ -542,6 +592,7 @@ export default function App() {
             }}
             photoOffsets={photoOffsets}
             onUpdatePhotoOffset={handleUpdatePhotoOffset}
+            onCropPhoto={handleOpenSingleCrop}
           />
         )}
 
@@ -634,6 +685,8 @@ export default function App() {
               isExporting={isExporting}
               photoOffsets={photoOffsets}
               onUpdatePhotoOffset={handleUpdatePhotoOffset}
+              onCropPhoto={handleOpenSingleCrop}
+              onResetPhotoCrop={handleResetPhotoToAutoCrop}
               targetedSlot={targetedSlot}
               setTargetedSlot={setTargetedSlot}
             />
@@ -653,6 +706,27 @@ export default function App() {
         <ExportModal
           exportData={exportModalData}
           onClose={() => setExportModalData(null)}
+        />
+
+        {/* Optional Manual Photo Cropper Modal */}
+        <PhotoCropModal
+          isOpen={!!cropSession}
+          photoSrc={
+            cropSession
+              ? (originalCapturedPhotos[cropSession.photoIdx] || allCapturedPhotos[cropSession.photoIdx])
+              : null
+          }
+          aspectRatio={getSlotAspectRatio(currentLayout.id, cropSession?.slotIdx ?? 0)}
+          title={
+            cropSession
+              ? `Crop Slot ${cropSession.slotIdx + 1}`
+              : 'Crop Photo'
+          }
+          onApplyCrop={handleApplyCropResult}
+          onUseAutoCrop={() =>
+            cropSession && handleResetPhotoToAutoCrop(cropSession.photoIdx, cropSession.slotIdx)
+          }
+          onClose={() => setCropSession(null)}
         />
       </main>
 

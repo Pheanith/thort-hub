@@ -14,7 +14,8 @@ import {
   X,
   ArrowLeft,
   Shuffle,
-  Undo2
+  Undo2,
+  Crop
 } from 'lucide-react';
 import { THEMES, LAYOUTS } from '../../data/themes';
 import { FILTERS } from '../../data/filters';
@@ -56,6 +57,8 @@ export default function EditorControls({
   isExporting,
   photoOffsets = [],
   onUpdatePhotoOffset,
+  onCropPhoto,
+  onResetPhotoCrop,
   targetedSlot = 0,
   setTargetedSlot = () => {}
 }) {
@@ -110,6 +113,16 @@ export default function EditorControls({
           <Sparkles size={16} />
           <span>Filters</span>
           {hasFilterApplied && <span className="active-dot-pip" />}
+        </button>
+        <button
+          className={`control-tab-btn ${activeTab === 'crop' ? 'active' : ''}`}
+          onClick={() => {
+            playPop();
+            setActiveTab('crop');
+          }}
+        >
+          <Crop size={16} />
+          <span>Crop</span>
         </button>
         <button
           className={`control-tab-btn ${activeTab === 'stickers' ? 'active' : ''}`}
@@ -197,7 +210,123 @@ export default function EditorControls({
           </div>
         )}
 
-        {/* ================= 2. STICKERS TAB ================= */}
+        {/* ================= 2. CROP & FRAMING TAB ================= */}
+        {activeTab === 'crop' && (
+          <div className="tool-section editor-crop-section">
+            <div className="section-header-row">
+              <h4>Crop &amp; Frame Photos</h4>
+              <span className="crop-default-badge">Auto-Crop Default</span>
+            </div>
+            <p className="tool-hint-text">
+              Photos auto-crop to fit each slot by default. Pick any slot below to manually pan, zoom, and crop it yourself.
+            </p>
+
+            {/* Slot Selector Row */}
+            <div className="editor-slots-row">
+              {Array.from({ length: currentLayout.slots }).map((_, slotIdx) => {
+                const photoIdx = selectedIndices && selectedIndices[slotIdx];
+                const hasPhoto = photoIdx !== undefined && allCapturedPhotos && allCapturedPhotos[photoIdx];
+                const isTarget = targetedSlot === slotIdx;
+
+                return (
+                  <div
+                    key={slotIdx}
+                    className={`editor-slot-pill ${isTarget ? 'active-target' : ''}`}
+                    onClick={() => {
+                      playPop();
+                      setTargetedSlot(slotIdx);
+                    }}
+                  >
+                    <div className="editor-slot-thumb">
+                      {hasPhoto ? (
+                        <img src={allCapturedPhotos[photoIdx]} alt={`Slot ${slotIdx + 1}`} />
+                      ) : (
+                        <span>{slotIdx + 1}</span>
+                      )}
+                    </div>
+                    <span className="editor-slot-label">Slot {slotIdx + 1}</span>
+                    {isTarget && <span className="slot-target-pip" />}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Manual Crop & Reset Actions for Targeted Slot */}
+            {(() => {
+              const targetPhotoIdx =
+                selectedIndices && selectedIndices[targetedSlot] !== undefined
+                  ? selectedIndices[targetedSlot]
+                  : targetedSlot;
+              const hasTargetPhoto = !!(allCapturedPhotos && allCapturedPhotos[targetPhotoIdx]);
+
+              return (
+                <div className="editor-crop-actions-card">
+                  <button
+                    type="button"
+                    className="editor-open-crop-btn"
+                    disabled={!hasTargetPhoto}
+                    onClick={() => onCropPhoto && onCropPhoto(targetPhotoIdx, targetedSlot)}
+                  >
+                    <Crop size={16} />
+                    <span>Manual Crop Slot {targetedSlot + 1}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="editor-reset-crop-btn"
+                    disabled={!hasTargetPhoto}
+                    onClick={() => onResetPhotoCrop && onResetPhotoCrop(targetPhotoIdx, targetedSlot)}
+                  >
+                    <RotateCcw size={14} />
+                    <span>Reset to Auto-Crop</span>
+                  </button>
+                </div>
+              );
+            })()}
+
+            {/* Quick Vertical Framing Slider */}
+            <div className="slot-framing-adjust-box editor-framing-box">
+              <div className="framing-header">
+                <span className="framing-label">
+                  Quick Vertical Shift (Slot {targetedSlot + 1}):
+                </span>
+                <div className="quick-crop-presets">
+                  <button
+                    type="button"
+                    className="crop-preset-btn"
+                    onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 20)}
+                  >
+                    Top
+                  </button>
+                  <button
+                    type="button"
+                    className="crop-preset-btn"
+                    onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 50)}
+                  >
+                    Center
+                  </button>
+                  <button
+                    type="button"
+                    className="crop-preset-btn"
+                    onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 80)}
+                  >
+                    Bottom
+                  </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={photoOffsets[targetedSlot] !== undefined ? photoOffsets[targetedSlot] : 50}
+                onChange={(e) => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, Number(e.target.value))}
+                className="cute-range-slider framing-slider"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ================= 3. STICKERS TAB ================= */}
         {activeTab === 'stickers' && (
           <div className="tool-section">
             <div className="section-header-row">
