@@ -7,6 +7,7 @@ import StepPosePicker from './components/StepPosePicker';
 import PhotoStripPreview from './components/PhotoStripPreview';
 import EditorControls from './components/EditorControls';
 import GalleryModal from './components/GalleryModal';
+import Footer from './components/Footer';
 import { THEMES, LAYOUTS } from './data/themes';
 import { FILTERS } from './data/filters';
 import { SAMPLE_PHOTOS } from './data/samplePhotos';
@@ -634,6 +635,8 @@ export default function App() {
           onDeleteVideo={handleDeleteVideo}
         />
       </main>
+
+      <Footer />
     </div>
   );
 }
