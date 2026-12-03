@@ -5999,4 +5999,111 @@ input, select {
   }
 }
 
+/* ================= MOBILE / TABLET EXPORT MODAL ================= */
+.export-ready-modal {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  max-height: 92dvh;
+  background: var(--surface-card);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+  padding: 22px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  overflow-y: auto;
+  animation: coffeePopIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.export-ready-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 24px;
+}
+
+.export-ready-header h3 {
+  font-family: var(--font-cute);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.export-ready-header p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.export-ready-img-wrap {
+  width: 100%;
+  max-height: 52dvh;
+  background: #f8fafc;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.export-ready-img {
+  max-width: 100%;
+  max-height: calc(52dvh - 20px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+
+.export-ready-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.export-ready-btn {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-cute);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.export-ready-btn.primary {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+}
+
+.export-ready-btn.secondary {
+  background: #f0f9ff;
+  color: var(--color-blue-deep);
+  border: 1.5px solid var(--border-strong);
+}
+
+.export-ready-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #059669;
+}
+
 

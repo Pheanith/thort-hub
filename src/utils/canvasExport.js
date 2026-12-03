@@ -110,9 +110,7 @@ export async function renderStripToCanvas({
   isTwin = false,
   photoOffsets = []
 }) {
-  const scale = 2; // High resolution 2x export for crisp printing clarity
-  
-  // Base dimensions based on layout format
+  // High resolution 2x export for crisp printing clarity, capped safely under iOS Safari's 16.7MP canvas limit
   const realDims = getRealFrameDimensions(layout.id, isTwin);
   const baseWidth = layout.id === '4-cut-vertical' ? 440 : realDims.width;
   const baseHeight = realDims.height;
@@ -121,21 +119,35 @@ export async function renderStripToCanvas({
   const totalWidth = isTwinVertical ? baseWidth * 2 + 20 : baseWidth;
   const totalHeight = baseHeight;
 
+  const maxPixels = 16_000_000;
+  let scale = 2;
+  if (totalWidth * scale * totalHeight * scale > maxPixels) {
+    scale = Math.max(1, Math.floor(Math.sqrt(maxPixels / (totalWidth * totalHeight)) * 10) / 10);
+  }
+
   // Exact 1:1 base coordinate mapping between preview and export
   const scaleFactorX = 1;
   const scaleFactorY = 1;
 
   const canvas = document.createElement('canvas');
-  canvas.width = totalWidth * scale;
-  canvas.height = totalHeight * scale;
+  canvas.width = Math.round(totalWidth * scale);
+  canvas.height = Math.round(totalHeight * scale);
   const ctx = canvas.getContext('2d');
   ctx.scale(scale, scale);
 
   const loadImage = (src) => {
     return new Promise((resolve) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => resolve(img);
+      if (src && !src.startsWith('data:') && !src.startsWith('blob:')) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => resolve(img)).catch(() => resolve(img));
+        } else {
+          resolve(img);
+        }
+      };
       img.onerror = () => resolve(null);
       img.src = src;
     });
@@ -269,8 +281,8 @@ export async function renderStripToCanvas({
         if (photoSrc) {
           const img = await loadImage(photoSrc);
           if (img) {
-            if (filter && filter.canvasFilter) {
-              filter.canvasFilter(ctx, slot.x, slot.y, slot.w, slot.h);
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
             }
 
             const imgRatio = img.width / img.height;
@@ -565,8 +577,8 @@ export async function renderStripToCanvas({
         if (photoSrc) {
           const img = await loadImage(photoSrc);
           if (img) {
-            if (filter && filter.canvasFilter) {
-              filter.canvasFilter(ctx, slot.x, slot.y, slot.w, slot.h);
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
             }
 
             const imgRatio = img.width / img.height;
@@ -1264,13 +1276,77 @@ export async function renderStripToCanvas({
   return canvas.toDataURL('image/png', 0.95);
 }
 
+export function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mimeMatch = parts[0].match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+  const binary = atob(parts[1]);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+export function isMobileOrTabletDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isTouchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  return /Android|iPhone|iPad|iPod|Mobile|Tablet|WebView|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua) || isTouchMac;
+}
+
+export function canShareImageFiles() {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof File === 'undefined') {
+    return false;
+  }
+  if (typeof navigator.canShare !== 'function') {
+    return true;
+  }
+  try {
+    const testFile = new File([new Uint8Array(1)], 'test.png', { type: 'image/png' });
+    return navigator.canShare({ files: [testFile] });
+  } catch {
+    return false;
+  }
+}
+
+export async function shareDataUrlAsFile(dataUrl, filename = 'thorthub-photobooth.png') {
+  const blob = dataUrlToBlob(dataUrl);
+  const file = new File([blob], filename, { type: blob.type || 'image/png' });
+  await navigator.share({
+    files: [file],
+    title: 'Thort Hub Photo Strip'
+  });
+}
+
 export function downloadDataUrl(dataUrl, filename = 'thorthub-photobooth.png') {
-  const link = document.createElement('a');
-  link.download = filename;
-  link.href = dataUrl;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  try {
+    // Convert large base64 data URLs into a Blob URL so mobile browsers never drop the download
+    const blob = dataUrlToBlob(dataUrl);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = url;
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    // Keep URL alive long enough for mobile download managers to finish reading
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return true;
+  } catch (err) {
+    console.warn('Blob download fallback:', err);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataUrl;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return false;
+  }
 }
 
 export function downloadVideoBlob(blob, filename = 'thorthub-bts-moment.webm') {
@@ -1278,8 +1354,10 @@ export function downloadVideoBlob(blob, filename = 'thorthub-bts-moment.webm') {
   const link = document.createElement('a');
   link.download = filename;
   link.href = url;
+  link.rel = 'noopener';
+  link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

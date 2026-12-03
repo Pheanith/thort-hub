@@ -7,10 +7,16 @@ import StepPosePicker from './components/steps/StepPosePicker';
 import PhotoStripPreview from './components/editor/PhotoStripPreview';
 import EditorControls from './components/editor/EditorControls';
 import GalleryModal from './components/modals/GalleryModal';
+import ExportModal from './components/modals/ExportModal';
 import { THEMES, LAYOUTS } from './data/themes';
 import { FILTERS } from './data/filters';
 import { SAMPLE_PHOTOS } from './data/samplePhotos';
-import { renderStripToCanvas, downloadDataUrl, downloadVideoBlob } from './utils/canvasExport';
+import {
+  renderStripToCanvas,
+  downloadDataUrl,
+  downloadVideoBlob,
+  isMobileOrTabletDevice
+} from './utils/canvasExport';
 import { DEFAULT_STATION_CAPTION, getStationDateStr } from './utils/date';
 import {
   savePhotoStrip,
@@ -60,6 +66,7 @@ export default function App() {
   const [savedPhotos, setSavedPhotos] = useState([]);
   const [savedVideos, setSavedVideos] = useState([]);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportModalData, setExportModalData] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [viewportHeight, setViewportHeight] = useState(
     typeof window !== 'undefined' ? window.innerHeight : 800
@@ -357,7 +364,16 @@ export default function App() {
         photoOffsets
       });
 
-      downloadDataUrl(dataUrl, `thorthub-${currentTheme.id}-${Date.now()}.png`);
+      const filename = `thorthub-${currentTheme.id}-${Date.now()}.png`;
+      const isMobile = isMobileOrTabletDevice();
+
+      if (isMobile) {
+        // On phones & tablets, show the Export modal so Save to Photos (Web Share API),
+        // Download PNG (fresh user tap), and Press & Hold all work reliably across iOS/Android/WebViews.
+        setExportModalData({ dataUrl, filename });
+      } else {
+        downloadDataUrl(dataUrl, filename);
+      }
       playSparkleFanfare();
 
       try {
@@ -632,6 +648,11 @@ export default function App() {
           savedVideos={savedVideos}
           onDeletePhoto={handleDeletePhoto}
           onDeleteVideo={handleDeleteVideo}
+        />
+        {/* Mobile / Tablet Save & Share Export Modal */}
+        <ExportModal
+          exportData={exportModalData}
+          onClose={() => setExportModalData(null)}
         />
       </main>
 
