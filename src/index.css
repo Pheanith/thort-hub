@@ -4907,6 +4907,11 @@ input, select {
     border-width: 2px;
   }
 
+  .camera-stream-container {
+    aspect-ratio: 3 / 4;
+    max-height: 62dvh;
+  }
+
   .booth-control-dock {
     display: flex;
     flex-direction: column;
@@ -5099,7 +5104,8 @@ input, select {
   }
 
   .camera-stream-container {
-    max-height: 380px;
+    aspect-ratio: 3 / 4;
+    max-height: 60dvh;
   }
 
   .viewport-overlay-controls {

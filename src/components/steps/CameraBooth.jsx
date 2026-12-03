@@ -57,14 +57,36 @@ export default function CameraBooth({
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
 
-      const constraints = {
-        video: deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-          : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
+      // Use full 4:3 native sensor resolution (16:9 forces phones to digitally crop/zoom the sensor)
+      const isPortraitScreen = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      const videoConstraints = {
+        width: { ideal: isPortraitScreen ? 960 : 1280 },
+        height: { ideal: isPortraitScreen ? 1280 : 960 },
+        ...(deviceId
+          ? { deviceId: { exact: deviceId } }
+          : { facingMode: 'user' })
       };
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false
+      });
+
+      // Reset optical/digital zoom to the widest natural field of view when supported by the phone camera
+      try {
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
+          const caps = videoTrack.getCapabilities();
+          if (caps?.zoom && typeof caps.zoom.min === 'number') {
+            await videoTrack.applyConstraints({
+              advanced: [{ zoom: caps.zoom.min }]
+            });
+          }
+        }
+      } catch {
+        // Ignore if device/browser does not support zoom constraint
+      }
+
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
