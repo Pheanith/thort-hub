@@ -4,6 +4,7 @@ import { ANIME_ART } from '../data/animeArt';
 import DoodleCanvas from './DoodleCanvas';
 import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../utils/canvasExport';
 import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from '../utils/date';
+import { getThemeAssetUrls, areUrlsLoaded, preloadFrame } from '../utils/framePreloader';
 
 export default function PhotoStripPreview({
   photos = [],
@@ -31,6 +32,26 @@ export default function PhotoStripPreview({
   const [selectedStickerId, setSelectedStickerId] = useState(null);
   const [dragState, setDragState] = useState(null);
   const [containerWidth, setContainerWidth] = useState(0);
+
+  const themeAssets = getThemeAssetUrls(theme);
+  const themeAssetKey = `${layout.id}:${theme?.id}`;
+  const [loadedKey, setLoadedKey] = useState(() =>
+    areUrlsLoaded(themeAssets) ? themeAssetKey : null
+  );
+  const isFrameReady = areUrlsLoaded(themeAssets) || loadedKey === themeAssetKey;
+
+  useEffect(() => {
+    if (areUrlsLoaded(getThemeAssetUrls(theme))) return;
+    let cancelled = false;
+    preloadFrame(theme).then(() => {
+      if (!cancelled) {
+        setLoadedKey(`${layout.id}:${theme?.id}`);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [layout.id, theme]);
 
   useEffect(() => {
     if (!stageRef.current) return;
@@ -522,6 +543,8 @@ export default function PhotoStripPreview({
                     top: `${slot.y}px`,
                     width: `${slot.w}px`,
                     height: `${slot.h}px`,
+                    transform: slot.rotate ? `rotate(${slot.rotate}deg)` : 'none',
+                    transformOrigin: '0 0',
                     borderColor: isTarget ? '#0ea5e9' : 'transparent',
                     borderWidth: '2px',
                     borderStyle: 'solid',
@@ -625,9 +648,9 @@ export default function PhotoStripPreview({
             backgroundColor: '#004aad'
           }}
         >
-          {/* Layer 1: Full bookmark SVG background */}
+          {/* Layer 1: Clean bookmark blue background */}
           <img
-            src="/frames/source/bookmark_original.svg"
+            src="/frames/bookmark_bg.svg"
             alt="Bookmark Background"
             className="bookmark-bg-img"
             style={{
@@ -668,6 +691,8 @@ export default function PhotoStripPreview({
                     top: `${slot.y}px`,
                     width: `${slot.w}px`,
                     height: `${slot.h}px`,
+                    transform: slot.rotate ? `rotate(${slot.rotate}deg)` : 'none',
+                    transformOrigin: '0 0',
                     borderColor: isTarget ? '#0ea5e9' : 'transparent',
                     borderWidth: '2px',
                     borderStyle: 'solid',
@@ -815,6 +840,8 @@ export default function PhotoStripPreview({
                     top: `${slot.y}px`,
                     width: `${slot.w}px`,
                     height: `${slot.h}px`,
+                    transform: slot.rotate ? `rotate(${slot.rotate}deg)` : 'none',
+                    transformOrigin: '0 0',
                     borderColor: isTarget ? '#0ea5e9' : 'transparent',
                     borderWidth: '2px',
                     borderStyle: 'solid',
@@ -1200,9 +1227,31 @@ export default function PhotoStripPreview({
         className="photobooth-scaled-viewport"
         style={{
           width: `${previewWidth}px`,
-          height: `${previewHeight}px`
+          height: `${previewHeight}px`,
+          backgroundColor: theme?.bg || '#f8fafc'
         }}
       >
+        {!isFrameReady && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: theme?.bg || '#f8fafc',
+              color: theme?.textColor || '#64748b',
+              fontFamily: '"Fredoka", sans-serif',
+              fontSize: '13px',
+              fontWeight: 600,
+              zIndex: 5,
+              pointerEvents: 'none',
+              opacity: 0.85
+            }}
+          >
+            Loading frame...
+          </div>
+        )}
         <div
           ref={stripContainerRef}
           className={`photobooth-strip-assembly layout-${layout.id} ${isTwin && layout.id === '4-cut-vertical' ? 'twin-mode' : ''} ${theme.isCanvaFrame ? 'canva-theme-assembly' : ''} ${isNewspaper ? 'newspaper-theme-assembly' : ''} ${isScrapbook ? 'scrapbook-theme-assembly' : ''} ${isBookmark ? 'bookmark-theme-assembly' : ''} ${isMaroonPolaroid ? 'maroon-polaroid-theme-assembly' : ''} ${isGrungeChaos ? 'grunge-chaos-theme-assembly' : ''} ${isPlayfulBrown ? 'playful-brown-theme-assembly' : ''} ${isPrettyMoments ? 'pretty-moments-theme-assembly' : ''}`}
@@ -1210,17 +1259,20 @@ export default function PhotoStripPreview({
             width: `${baseWidth}px`,
             height: `${baseHeight}px`,
             transform: `scale(${scale})`,
-            transformOrigin: 'top left'
+            transformOrigin: 'top left',
+            background: theme?.bg || '#ffffff',
+            opacity: isFrameReady ? 1 : 0,
+            transition: 'opacity 0.14s ease-out'
           }}
         >
-          {renderSingleStripColumn('col-1')}
+          {renderSingleStripColumn(`col-1-${layout.id}-${theme?.id || 'default'}`)}
 
           {isTwin && layout.id === '4-cut-vertical' && (
             <>
               <div className="strip-perforated-cut-line">
                 <span className="scissors-icon">✂️</span>
               </div>
-              {renderSingleStripColumn('col-2')}
+              {renderSingleStripColumn(`col-2-${layout.id}-${theme?.id || 'default'}`)}
             </>
           )}
 

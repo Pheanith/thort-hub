@@ -21,6 +21,7 @@ import {
   deleteSavedVideo
 } from './utils/storage';
 import { playPop, playSparkleFanfare, isSoundEnabled, toggleSound } from './utils/audio';
+import { preloadAllFrames } from './utils/framePreloader';
 import confetti from 'canvas-confetti';
 
 export default function App() {
@@ -71,6 +72,10 @@ export default function App() {
   }, []);
 
   const responsiveEditorHeight = Math.max(460, Math.min(680, viewportHeight - 240));
+
+  useEffect(() => {
+    preloadAllFrames(THEMES, THEMES[0]?.id);
+  }, []);
 
   useEffect(() => {
     async function loadSavedData() {

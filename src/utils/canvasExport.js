@@ -30,12 +30,12 @@ export const SCRAPBOOK_SLOTS = [
   { id: 2, x: 233.46, y: 914.59, w: 343.07, h: 249 }
 ];
 
-// Bookmark frame: viewBox 144x432 scaled ×12 = 1728x5184 — but we use 576x1728 (×4 scale)
-// Slot positions from SVG transforms (×4): slot1 at (14,21)×4, slot2 at (12,223)×4, slot3 at (21,327)×4
+// Bookmark frame: viewBox 144x432 scaled ×4 = 576x1728 (4 tilted slots from SVG clipPaths)
 export const BOOKMARK_SLOTS = [
-  { id: 0, x: 56,  y: 84,   w: 436, h: 336 },
-  { id: 1, x: 48,  y: 892,  w: 436, h: 344 },
-  { id: 2, x: 84,  y: 1308, w: 436, h: 340 }
+  { id: 0, x: 68.75, y: 84.31,   w: 420.26, h: 322.64, rotate: 1.76 },
+  { id: 1, x: 98.73, y: 505.70,  w: 420.21, h: 322.64, rotate: -1.94 },
+  { id: 2, x: 61.33, y: 895.48,  w: 420.12, h: 322.64, rotate: 2.25 },
+  { id: 3, x: 87.16, y: 1324.20, w: 420.25, h: 322.64, rotate: -1.78 }
 ];
 
 // Maroon Polaroid frame: viewBox 144x432 scaled x3.75 = 540x1620
@@ -336,59 +336,63 @@ export async function renderStripToCanvas({
     if (layout.id === 'bookmark-modern' || theme.isBookmarkFrame) {
       ctx.save();
 
-      // 1. Draw the full bookmark SVG as background (it contains all frame art)
-      const bookmarkSvg = await loadImage('/frames/source/bookmark_original.svg');
-      if (bookmarkSvg) {
-        ctx.drawImage(bookmarkSvg, 0, 0, baseWidth, baseHeight);
+      // 1. Draw the clean bookmark blue background
+      const bookmarkBg = await loadImage('/frames/bookmark_bg.svg');
+      if (bookmarkBg) {
+        ctx.drawImage(bookmarkBg, 0, 0, baseWidth, baseHeight);
       } else {
         ctx.fillStyle = '#004aad';
         ctx.fillRect(0, 0, baseWidth, baseHeight);
       }
 
-      // 2. Render each of the 3 photo slots with clipping
+      // 2. Render each of the 4 photo slots with clipping and tilt angle
       for (let i = 0; i < BOOKMARK_SLOTS.length; i++) {
         const slot = BOOKMARK_SLOTS[i];
         const photoSrc = photos && photos[i];
 
         ctx.save();
+        ctx.translate(slot.x, slot.y);
+        if (slot.rotate) {
+          ctx.rotate((slot.rotate * Math.PI) / 180);
+        }
         ctx.beginPath();
-        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.rect(0, 0, slot.w, slot.h);
         ctx.clip();
 
         if (photoSrc) {
           const img = await loadImage(photoSrc);
           if (img) {
-            if (filter && filter.canvasFilter) {
-              filter.canvasFilter(ctx, slot.x, slot.y, slot.w, slot.h);
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
             }
 
             const imgRatio = img.width / img.height;
             const slotRatio = slot.w / slot.h;
             let drawW = slot.w;
             let drawH = slot.h;
-            let drawX = slot.x;
-            let drawY = slot.y;
+            let drawX = 0;
+            let drawY = 0;
 
             const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
 
             if (imgRatio > slotRatio) {
               drawW = slot.h * imgRatio;
-              drawX = slot.x - (drawW - slot.w) / 2;
-              drawY = slot.y;
+              drawX = -(drawW - slot.w) / 2;
+              drawY = 0;
             } else {
               drawH = slot.w / imgRatio;
-              drawX = slot.x;
-              drawY = slot.y - (drawH - slot.h) * yPct;
+              drawX = 0;
+              drawY = -(drawH - slot.h) * yPct;
             }
 
             ctx.drawImage(img, drawX, drawY, drawW, drawH);
           }
         } else {
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+          ctx.fillRect(0, 0, slot.w, slot.h);
 
-          const centerX = slot.x + slot.w / 2;
-          const centerY = slot.y + slot.h / 2;
+          const centerX = slot.w / 2;
+          const centerY = slot.h / 2;
 
           ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
           ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
