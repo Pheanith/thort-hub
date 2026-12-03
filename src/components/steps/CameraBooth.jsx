@@ -57,11 +57,12 @@ export default function CameraBooth({
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
 
-      // Use full 4:3 native sensor resolution (16:9 forces phones to digitally crop/zoom the sensor)
-      const isPortraitScreen = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      // Always request a true 4:3 landscape camera stream (even when phone is held portrait)
+      // so the framing matches the landscape photostrip slots without looking tall or zoomed in.
       const videoConstraints = {
-        width: { ideal: isPortraitScreen ? 960 : 1280 },
-        height: { ideal: isPortraitScreen ? 1280 : 960 },
+        aspectRatio: { ideal: 4 / 3 },
+        width: { ideal: 1280 },
+        height: { ideal: 960 },
         ...(deviceId
           ? { deviceId: { exact: deviceId } }
           : { facingMode: 'user' })
@@ -132,13 +133,27 @@ export default function CameraBooth({
     };
   }, [selectedDeviceId, startCamera]);
 
-  // Capture single photo from stream
+  // Capture single photo from stream (always outputs clean 4:3 landscape matching strip slots)
   const snapPhoto = () => {
     if (!videoRef.current) return null;
     const video = videoRef.current;
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 960;
+
+    // If a mobile browser still delivers a portrait stream while held upright,
+    // extract a clean centered 4:3 landscape crop from the full sensor width.
+    let sx = 0;
+    let sy = 0;
+    let sw = vw;
+    let sh = vh;
+    if (vh > vw) {
+      sh = Math.round(vw * (3 / 4));
+      sy = Math.round((vh - sh) / 2);
+    }
+
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
+    canvas.width = sw;
+    canvas.height = sh;
     const ctx = canvas.getContext('2d');
 
     ctx.save();
@@ -146,7 +161,7 @@ export default function CameraBooth({
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     ctx.restore();
 
     return canvas.toDataURL('image/jpeg', 0.92);

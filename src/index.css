@@ -1213,8 +1213,8 @@ input, select {
 .camera-stream-container {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 520px;
+  aspect-ratio: 4 / 3;
+  max-height: 480px;
   background: #111827;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -4908,8 +4908,8 @@ input, select {
   }
 
   .camera-stream-container {
-    aspect-ratio: 3 / 4;
-    max-height: 62dvh;
+    aspect-ratio: 4 / 3;
+    max-height: 300px;
   }
 
   .booth-control-dock {
@@ -5104,8 +5104,8 @@ input, select {
   }
 
   .camera-stream-container {
-    aspect-ratio: 3 / 4;
-    max-height: 60dvh;
+    aspect-ratio: 4 / 3;
+    max-height: 260px;
   }
 
   .viewport-overlay-controls {
