@@ -274,7 +274,7 @@ export default function StepLayoutSelect({
                     ? '100% Full Resolution Scale • 567 × 850.5 px'
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? '100% Full Resolution Scale • 540 × 1620 px'
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame
                     ? '100% Full Resolution Scale • 576 × 1728 px'
                     : currentLayout.id === 'scrapbook-story' || currentTheme.isScrapbookFrame
                     ? '100% Full Resolution Scale • 810 × 1440 px'
@@ -305,7 +305,7 @@ export default function StepLayoutSelect({
                     ? 660
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? 700
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame
                     ? 720
                     : 740
                 }
@@ -314,7 +314,7 @@ export default function StepLayoutSelect({
                     ? 420
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? 280
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame || currentLayout.id === 'denim-friends' || currentTheme.isDenimFriendsFrame
                     ? 260
                     : 560
                 }

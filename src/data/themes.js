@@ -168,6 +168,27 @@ export const THEMES = [
     isReceiptFrame: true,
     overlaySvg: '/frames/receipt_overlay.svg',
     bgSvg: '/frames/receipt_bg.svg'
+  },
+  {
+    id: 'denim-friends-theme',
+    category: 'denim',
+    name: 'Denim Friends',
+    animeTitle: 'DENIM FRIENDS',
+    characterName: 'Denim Friends',
+    tagline: 'Blue denim retro polka-dot • 4 photos',
+    bg: '#1e3a5f',
+    cardBg: '#ffffff',
+    textColor: '#ffffff',
+    accentColor: '#60a5fa',
+    borderColor: '#1e3a5f',
+    stripBorder: '#1e3a5f',
+    description: 'Blue denim retro friends bookmark with 4 photo slots',
+    headerText: 'FRIENDS',
+    headerSub: 'RETRO DENIM • 2026',
+    footerText: 'Stories Worth Keeping ★ 2026',
+    isDenimFriendsFrame: true,
+    overlaySvg: '/frames/denim_friends_overlay.svg',
+    bgSvg: '/frames/denim_friends_bg.svg'
   }
 ];
 
@@ -233,6 +254,14 @@ export const LAYOUTS = [
     name: 'Receipt Strip',
     description: 'Minimal modern receipt strip (3 photos)',
     slots: 3,
+    aspectRatio: '1:3',
+    isTwinAvailable: false,
+  },
+  {
+    id: 'denim-friends',
+    name: 'Denim Friends',
+    description: 'Blue denim retro polka-dot bookmark (4 photos)',
+    slots: 4,
     aspectRatio: '1:3',
     isTwinAvailable: false,
   }
