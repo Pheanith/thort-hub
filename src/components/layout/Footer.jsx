@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Coffee, X, QrCode } from 'lucide-react';
-import { playPop } from '../utils/audio';
+import { playPop } from '../../utils/audio';
 
 export default function Footer() {
   const [showQrModal, setShowQrModal] = useState(false);

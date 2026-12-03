@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { BookHeart, Download, Trash2, Video, Image as ImageIcon, X } from 'lucide-react';
-import { downloadDataUrl, downloadVideoBlob } from '../utils/canvasExport';
-import { playPop } from '../utils/audio';
+import { downloadDataUrl, downloadVideoBlob } from '../../utils/canvasExport';
+import { playPop } from '../../utils/audio';
 
 function VideoItem({ item, formatDate, onDeleteVideo }) {
   const videoUrl = useMemo(() => {

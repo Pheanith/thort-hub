@@ -1,9 +1,8 @@
-// Curated cute SVG stickers for Powerpuff Girls, Capybara, Demon Slayer, and Trending Anime
-import { ANIME_ART } from './animeArt';
+// Curated cute SVG stickers for Capybara, Demon Slayer, Anime, and Kawaii Sparkles
 
 export const STICKER_CATEGORIES = [
   { id: 'all', label: 'All Stickers' },
-  { id: 'ppg', label: 'Powerpuff Girls' },
+  { id: 'ppg', label: 'Cute & Hearts' },
   { id: 'capybara', label: 'Capybara' },
   { id: 'demonslayer', label: 'Demon Slayer' },
   { id: 'anime', label: 'Anime & Anya' },
@@ -11,91 +10,7 @@ export const STICKER_CATEGORIES = [
 ];
 
 export const STICKERS = [
-  // --- POWERPUFF GIRLS ---
-  {
-    id: 'ppg-trio-stk',
-    category: 'ppg',
-    name: 'PPG All Girls Trio',
-    svg: ANIME_ART.ppgTrio
-  },
-  {
-    id: 'ppg-stacked-totem-stk',
-    category: 'ppg',
-    name: 'PPG Stacked Totem',
-    svg: ANIME_ART.ppgStackedTotem
-  },
-  {
-    id: 'ppg-girls-pile-stk',
-    category: 'ppg',
-    name: 'PPG Hugging Pile',
-    svg: ANIME_ART.ppgGirlsPile
-  },
-  {
-    id: 'ppg-fight-like-a-girl-stk',
-    category: 'ppg',
-    name: 'Fight Like A Girl',
-    svg: ANIME_ART.ppgFightLikeAGirl
-  },
-  {
-    id: 'ppg-puff-power-stk',
-    category: 'ppg',
-    name: 'Puff Power Heart',
-    svg: ANIME_ART.ppgPuffPower
-  },
-  {
-    id: 'bubbles-clapping-stk',
-    category: 'ppg',
-    name: 'Bubbles Clapping',
-    svg: ANIME_ART.bubbles
-  },
-  {
-    id: 'buttercup-crossed-stk',
-    category: 'ppg',
-    name: 'Buttercup Sassy',
-    svg: ANIME_ART.buttercup
-  },
-  {
-    id: 'blossom-flying-stk',
-    category: 'ppg',
-    name: 'Blossom Bow',
-    svg: ANIME_ART.blossom
-  },
-  {
-    id: 'ripple-heart-pink-stk',
-    category: 'ppg',
-    name: 'Ripple Heart Pink',
-    svg: ANIME_ART.rippleHeartPink
-  },
-  {
-    id: 'ripple-heart-blue-stk',
-    category: 'ppg',
-    name: 'Ripple Heart Blue',
-    svg: ANIME_ART.rippleHeartBlue
-  },
-  {
-    id: 'ripple-heart-green-stk',
-    category: 'ppg',
-    name: 'Ripple Heart Green',
-    svg: ANIME_ART.rippleHeartGreen
-  },
-  {
-    id: 'comic-boom-stk',
-    category: 'ppg',
-    name: 'Comic BOOM!!',
-    svg: ANIME_ART.comicBoom
-  },
-  {
-    id: 'comic-zap-stk',
-    category: 'ppg',
-    name: 'Comic ZAP!',
-    svg: ANIME_ART.comicZap
-  },
-  {
-    id: 'comic-omg-stk',
-    category: 'ppg',
-    name: 'Comic OMG!!',
-    svg: ANIME_ART.comicOmg
-  },
+  // --- CUTE & HEARTS ---
   {
     id: 'ppg-heart-tunnel',
     category: 'ppg',

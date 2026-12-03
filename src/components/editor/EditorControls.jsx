@@ -16,17 +16,17 @@ import {
   Shuffle,
   Undo2
 } from 'lucide-react';
-import { THEMES, LAYOUTS } from '../data/themes';
-import { FILTERS } from '../data/filters';
-import { STICKERS, STICKER_CATEGORIES } from '../data/stickers';
-import { playPop } from '../utils/audio';
+import { THEMES, LAYOUTS } from '../../data/themes';
+import { FILTERS } from '../../data/filters';
+import { STICKERS, STICKER_CATEGORIES } from '../../data/stickers';
+import { playPop } from '../../utils/audio';
 
 export default function EditorControls({
-  currentTheme,
+  currentTheme: _currentTheme,
   setCurrentTheme,
   currentLayout,
   setCurrentLayout,
-  isTwin,
+  isTwin: _isTwin,
   setIsTwin,
   currentFilter,
   setCurrentFilter,

@@ -1,10 +1,9 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { X, RotateCw, Camera } from 'lucide-react';
-import { ANIME_ART } from '../data/animeArt';
 import DoodleCanvas from './DoodleCanvas';
-import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../utils/canvasExport';
-import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from '../utils/date';
-import { getThemeAssetUrls, areUrlsLoaded, preloadFrame } from '../utils/framePreloader';
+import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, RECEIPT_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../../utils/canvasExport';
+import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
+import { getThemeAssetUrls, areUrlsLoaded, preloadFrame } from '../../utils/framePreloader';
 
 export default function PhotoStripPreview({
   photos = [],
@@ -91,9 +90,7 @@ export default function PhotoStripPreview({
   const scaledDims = getScaledPreviewDimensions(layout.id, isTwin, maxHeight, effectiveMaxWidth);
   const { baseWidth, baseHeight, scale, previewWidth, previewHeight } = scaledDims;
 
-  const characterSvg = theme?.characterArtKey
-    ? ANIME_ART[theme.characterArtKey]
-    : null;
+  const characterSvg = null;
 
   // Sticker dragging handlers adapted for scaled viewport
   const handleStickerPointerDown = (e, sticker) => {
@@ -184,6 +181,7 @@ export default function PhotoStripPreview({
   const isScrapbook = layout.id === 'scrapbook-story' || theme.isScrapbookFrame;
   const isBookmark = layout.id === 'bookmark-modern' || theme.isBookmarkFrame;
   const isMaroonPolaroid = layout.id === 'maroon-polaroid' || theme.isMaroonPolaroidFrame;
+  const isReceipt = layout.id === 'receipt-strip' || theme.isReceiptFrame;
   const isGrungeChaos = layout.id === 'grunge-chaos' || theme.isGrungeChaosFrame;
   const isPlayfulBrown = layout.id === 'playful-brown' || theme.isPlayfulBrownFrame;
   const isPrettyMoments = layout.id === 'pretty-moments' || theme.isPrettyMomentsFrame;
@@ -466,6 +464,152 @@ export default function PhotoStripPreview({
           {/* Layer 4: Fixed Station Branding & Date */}
           <div
             className="grunge-chaos-station-branding"
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              left: 0,
+              width: '100%',
+              textAlign: 'center',
+              fontFamily: '"Fredoka", sans-serif',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#141414',
+              pointerEvents: 'none',
+              zIndex: 4,
+              letterSpacing: '0.08em'
+            }}
+          >
+            {formatBottomStationText(caption, dateText)}
+          </div>
+        </div>
+      );
+    }
+
+    if (isReceipt) {
+      return (
+        <div
+          key={key}
+          className="photobooth-strip-column layout-receipt-strip receipt-strip-column"
+          style={{
+            width: `${baseWidth}px`,
+            height: `${baseHeight}px`,
+            position: 'relative',
+            overflow: 'hidden',
+            backgroundColor: '#fff9f1'
+          }}
+        >
+          {/* Layer 1: Clean receipt paper background */}
+          <img
+            src="/frames/receipt_bg.svg"
+            alt="Receipt Strip Background"
+            className="receipt-bg-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}
+          />
+
+          {/* Layer 2: Interactive Photo Slots */}
+          <div
+            className="receipt-slots-layer"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 2
+            }}
+          >
+            {RECEIPT_SLOTS.map((slot, i) => {
+              const photoSrc = photos && photos[i];
+              const isTarget = activeSlotIndex === i;
+
+              return (
+                <div
+                  key={i}
+                  className={`strip-photo-card receipt-card-slot ${isTarget ? 'is-target-slot-highlight' : ''}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${slot.x}px`,
+                    top: `${slot.y}px`,
+                    width: `${slot.w}px`,
+                    height: `${slot.h}px`,
+                    borderColor: isTarget ? '#0ea5e9' : 'transparent',
+                    borderWidth: '2px',
+                    borderStyle: 'solid',
+                    backgroundColor: '#ffffff',
+                    cursor: onSlotClick ? 'pointer' : 'default',
+                    overflow: 'hidden'
+                  }}
+                  onClick={onSlotClick ? () => onSlotClick(i) : undefined}
+                  title={onSlotClick ? `Slot ${i + 1} (Click to target for replacement)` : undefined}
+                >
+                  {photoSrc ? (
+                    <img
+                      src={photoSrc}
+                      alt={`Photobooth shot ${i + 1}`}
+                      className="photo-img"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        filter: activeFilter?.cssFilter || 'none',
+                        objectPosition: `center ${photoOffsets[i] !== undefined ? photoOffsets[i] : 50}%`
+                      }}
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="empty-photo-placeholder receipt-empty-placeholder">
+                      <span className="slot-corner-mark top-left">⌜</span>
+                      <span className="slot-corner-mark top-right">⌝</span>
+                      <span className="slot-corner-mark bottom-left">⌞</span>
+                      <span className="slot-corner-mark bottom-right">⌟</span>
+                      <div className="empty-camera-circle" style={{ width: '48px', height: '48px' }}>
+                        <Camera className="empty-slot-camera-icon" size={28} strokeWidth={1.5} />
+                      </div>
+                      <span className="empty-slot-label" style={{ fontSize: '13px', fontWeight: 700 }}>
+                        Pose {i + 1}
+                      </span>
+                    </div>
+                  )}
+
+                  {onSlotClick && (
+                    <div className={`mock-slot-num-badge ${isTarget ? 'target-glow' : ''}`}>
+                      <span>Slot {i + 1}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 3: Vector Receipt Overlay (Header, Slot Borders, Barcode) */}
+          <img
+            src="/frames/receipt_overlay.svg"
+            alt="Receipt Strip Overlay"
+            className="receipt-overlay-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 3
+            }}
+          />
+
+          {/* Layer 4: Fixed Station Branding & Date */}
+          <div
+            className="receipt-user-caption"
             style={{
               position: 'absolute',
               bottom: '10px',

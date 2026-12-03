@@ -10,7 +10,7 @@ import {
   X,
   ChevronDown
 } from 'lucide-react';
-import { playPop } from '../utils/audio';
+import { playPop } from '../../utils/audio';
 
 export default function Navbar({
   activeTab,

@@ -3,15 +3,14 @@ import {
   CheckCircle2,
   Sparkles,
   Shuffle,
-  Sparkle,
   Image as ImageIcon,
   RefreshCw,
   Palette
 } from 'lucide-react';
-import { playPop } from '../utils/audio';
-import { LAYOUTS } from '../data/themes';
-import PhotoStripPreview from './PhotoStripPreview';
-import { DEFAULT_STATION_CAPTION, getStationDateStr } from '../utils/date';
+import { playPop } from '../../utils/audio';
+import { LAYOUTS } from '../../data/themes';
+import PhotoStripPreview from '../editor/PhotoStripPreview';
+import { DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
 
 export default function StepPosePicker({
   allCapturedPhotos = [],

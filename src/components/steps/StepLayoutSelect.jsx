@@ -1,17 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { LAYOUTS, THEMES } from '../data/themes';
+import { LAYOUTS, THEMES } from '../../data/themes';
 import {
   Camera,
   Check,
-  ArrowRight,
-  Sparkles,
   Upload,
   Maximize2,
   X
 } from 'lucide-react';
-import { playPop } from '../utils/audio';
-import PhotoStripPreview from './PhotoStripPreview';
-import { DEFAULT_STATION_CAPTION, getStationDateStr } from '../utils/date';
+import { playPop } from '../../utils/audio';
+import PhotoStripPreview from '../editor/PhotoStripPreview';
+import { DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
 
 export default function StepLayoutSelect({
   currentLayout,
@@ -276,7 +274,7 @@ export default function StepLayoutSelect({
                     ? '100% Full Resolution Scale • 567 × 850.5 px'
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? '100% Full Resolution Scale • 540 × 1620 px'
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame
                     ? '100% Full Resolution Scale • 576 × 1728 px'
                     : currentLayout.id === 'scrapbook-story' || currentTheme.isScrapbookFrame
                     ? '100% Full Resolution Scale • 810 × 1440 px'
@@ -307,7 +305,7 @@ export default function StepLayoutSelect({
                     ? 660
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? 700
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame
                     ? 720
                     : 740
                 }
@@ -316,7 +314,7 @@ export default function StepLayoutSelect({
                     ? 420
                     : currentLayout.id === 'maroon-polaroid' || currentTheme.isMaroonPolaroidFrame
                     ? 280
-                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame
+                    : currentLayout.id === 'bookmark-modern' || currentTheme.isBookmarkFrame || currentLayout.id === 'receipt-strip' || currentTheme.isReceiptFrame
                     ? 260
                     : 560
                 }

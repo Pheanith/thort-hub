@@ -1,16 +1,5 @@
 // Curated Photobooth Frame Collection - Custom SVG Editions
 
-export const THEME_CATEGORIES = [
-  { id: 'all', label: 'All Frames' },
-  { id: 'newspaper', label: 'Newspaper' },
-  { id: 'scrapbook', label: 'Scrapbook' },
-  { id: 'bookmark', label: 'Bookmark' },
-  { id: 'polaroid', label: 'Film Strip' },
-  { id: 'grunge', label: 'Poster Collage' },
-  { id: 'playful', label: 'Warm Collage' },
-  { id: 'moments', label: 'Pretty Moments' }
-];
-
 export const THEMES = [
   {
     id: 'vintage-newspaper-theme',
@@ -158,6 +147,27 @@ export const THEMES = [
     isPrettyMomentsFrame: true,
     overlaySvg: '/frames/pretty_moments_overlay.svg',
     bgSvg: '/frames/pretty_moments_bg.svg'
+  },
+  {
+    id: 'receipt-strip-theme',
+    category: 'receipt',
+    name: 'Receipt Strip',
+    animeTitle: 'RECEIPT STRIP',
+    characterName: 'Receipt Strip',
+    tagline: 'Minimal black & cream receipt • 3 photos',
+    bg: '#fff9f1',
+    cardBg: '#ffffff',
+    textColor: '#141414',
+    accentColor: '#141414',
+    borderColor: '#141414',
+    stripBorder: '#141414',
+    description: 'Modern black & white receipt strip with 3 photo slots',
+    headerText: 'RECEIPT',
+    headerSub: 'PHOTO STRIP • 2026',
+    footerText: 'Stories Worth Keeping ★ 2026',
+    isReceiptFrame: true,
+    overlaySvg: '/frames/receipt_overlay.svg',
+    bgSvg: '/frames/receipt_bg.svg'
   }
 ];
 
@@ -216,6 +226,14 @@ export const LAYOUTS = [
     description: 'Pastel pink & blue collage (6 photos)',
     slots: 6,
     aspectRatio: '2:3',
+    isTwinAvailable: false,
+  },
+  {
+    id: 'receipt-strip',
+    name: 'Receipt Strip',
+    description: 'Minimal modern receipt strip (3 photos)',
+    slots: 3,
+    aspectRatio: '1:3',
     isTwinAvailable: false,
   }
 ];

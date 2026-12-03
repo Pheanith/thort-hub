@@ -1,5 +1,4 @@
 // High-resolution Canvas renderer for exporting cute photobooth strips and collages
-import { ANIME_ART } from '../data/animeArt';
 import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from './date';
 
 export const REAL_FRAME_DIMENSIONS = {
@@ -14,7 +13,8 @@ export const REAL_FRAME_DIMENSIONS = {
   'maroon-polaroid': { width: 540, height: 1620 },
   'grunge-chaos': { width: 567, height: 850.5 },
   'playful-brown': { width: 567, height: 850.5 },
-  'pretty-moments': { width: 567, height: 850.5 }
+  'pretty-moments': { width: 567, height: 850.5 },
+  'receipt-strip': { width: 576, height: 1728 }
 };
 
 // Newspaper Breaking News frame: viewBox 567x850.5 (3 slots: 2 top columns + 1 wide hero photo)
@@ -43,6 +43,13 @@ export const MAROON_POLAROID_SLOTS = [
   { id: 0, x: 54, y: 291.66, w: 432, h: 308.71 },
   { id: 1, x: 54, y: 638.94, w: 432, h: 308.71 },
   { id: 2, x: 54, y: 972.30, w: 432, h: 308.71 }
+];
+
+// Receipt Strip frame: viewBox 144x432 scaled ×4 = 576x1728 (3 vertical slots)
+export const RECEIPT_SLOTS = [
+  { id: 0, x: 57.6, y: 343.52,  w: 461.44, h: 348.45 },
+  { id: 1, x: 57.6, y: 727.14,  w: 461.44, h: 348.45 },
+  { id: 2, x: 57.6, y: 1110.77, w: 461.44, h: 348.45 }
 ];
 
 // Grunge Chaos frame: viewBox 567x850.5 (6 slots: 2 columns x 3 rows with authentic tilt angles)
@@ -432,6 +439,102 @@ export async function renderStripToCanvas({
       ctx.shadowBlur = 4;
       ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);
       ctx.shadowBlur = 0;
+
+      ctx.restore();
+      return;
+    }
+
+    if (layout.id === 'receipt-strip' || theme.isReceiptFrame) {
+      ctx.save();
+
+      // 1. Draw Background (Cream #fff9f1)
+      const bgImg = await loadImage('/frames/receipt_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#fff9f1';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 3 receipt photo slots with clipping
+      for (let i = 0; i < RECEIPT_SLOTS.length; i++) {
+        const slot = RECEIPT_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '22px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 13px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 24);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw crisp vector receipt overlay (header, slot borders, barcode)
+      const overlayImg = await loadImage('/frames/receipt_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 15px "Fredoka", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 24);
 
       ctx.restore();
       return;
@@ -837,7 +940,7 @@ export async function renderStripToCanvas({
         ctx.drawImage(ticketHeaderImg, (baseWidth - hW) / 2, hY, hW, hH);
       }
     } else {
-      const characterArtSvg = theme.characterArtKey ? ANIME_ART[theme.characterArtKey] : null;
+      const characterArtSvg = null;
       const headerText = theme.headerText;
       const headerSub = theme.headerSub;
 

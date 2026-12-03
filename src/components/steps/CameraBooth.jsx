@@ -13,7 +13,7 @@ import {
   X,
   RotateCcw
 } from 'lucide-react';
-import { playCountdownBeep, playShutter, playSparkleFanfare, playPop } from '../utils/audio';
+import { playCountdownBeep, playShutter, playSparkleFanfare, playPop } from '../../utils/audio';
 import confetti from 'canvas-confetti';
 
 export default function CameraBooth({
