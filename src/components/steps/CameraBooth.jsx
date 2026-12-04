@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { playCountdownBeep, playShutter, playSparkleFanfare, playPop } from '../../utils/audio';
 import confetti from 'canvas-confetti';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function CameraBooth({
   onPhotosCaptured,
@@ -27,6 +28,7 @@ export default function CameraBooth({
   currentLayout,
   onBackToLayoutSelect
 }) {
+  const { t } = useLanguage();
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const mediaRecorderRef = useRef(null);
@@ -393,12 +395,12 @@ export default function CameraBooth({
       <div className="booth-top-wizard-header">
         <button className="back-step-btn" onClick={onBackToLayoutSelect}>
           <ArrowLeft size={16} />
-          <span>Step 1: Change Frame / Theme</span>
+          <span>{t('step2.back')}</span>
         </button>
         <div className="booth-title-tag">
-          <span className="booth-step-badge">Step 2 of 4 • Photo Booth</span>
+          <span className="booth-step-badge">{t('step2.badge')}</span>
           <span className="booth-theme-label">
-            Shooting <strong>{targetShotCount} Poses</strong> • Pick your favorites next for <strong>{currentTheme.name}</strong>!
+            {t('step2.shootingLabel', { count: targetShotCount, theme: currentTheme.name })}
           </span>
         </div>
       </div>
@@ -419,7 +421,7 @@ export default function CameraBooth({
               {/* Framing Crop Guide Overlay matching photo slot proportions */}
               <div className="camera-framing-guide">
                 <div className="guide-box">
-                  <span className="guide-label">Photo Slot Framing</span>
+                  <span className="guide-label">{t('step2.framingGuide')}</span>
                   <div className="guide-corner top-left" />
                   <div className="guide-corner top-right" />
                   <div className="guide-corner bottom-left" />
@@ -431,20 +433,19 @@ export default function CameraBooth({
             <div className="camera-fallback-screen">
               <div className="fallback-card">
                 <AlertCircle size={48} className="fallback-icon" />
-                <h3>Camera Permission or Preview</h3>
+                <h3>{t('step2.camPermTitle')}</h3>
                 <p>
-                  {cameraError ||
-                    'Please allow camera access to take your photobooth photos, or use cute sample poses below!'}
+                  {cameraError || t('step2.camPermDesc')}
                 </p>
                 <div className="fallback-buttons">
                   <button className="primary-cute-btn" onClick={() => startCamera(selectedDeviceId)}>
-                    <RefreshCw size={16} /> Allow Camera
+                    <RefreshCw size={16} /> {t('step2.allowCam')}
                   </button>
                   <button className="secondary-cute-btn" onClick={handleUseSample}>
-                    <Sparkles size={16} /> Use Cute Sample Photos
+                    <Sparkles size={16} /> {t('step2.useSample')}
                   </button>
                   <label className="secondary-cute-btn upload-label">
-                    <Upload size={16} /> Upload From Device
+                    <Upload size={16} /> {t('step2.uploadFromDevice')}
                     <input
                       type="file"
                       multiple
@@ -461,14 +462,14 @@ export default function CameraBooth({
           {/* Active Filter Overlay Badge with Instant Reset Button */}
           {hasFilterApplied && (
             <div className="filter-active-floating-tag">
-              <span>Filter: {activeFilter.name}</span>
+              <span>{t('step2.filterLabel', { name: activeFilter.name })}</span>
               <button
                 className="filter-remove-badge-btn"
                 onClick={handleResetFilter}
-                title="Remove filter and restore original colors"
+                title={t('step2.remove')}
               >
                 <X size={13} />
-                <span>Remove</span>
+                <span>{t('step2.remove')}</span>
               </button>
             </div>
           )}
@@ -480,7 +481,7 @@ export default function CameraBooth({
                 <span className="countdown-number">{countdown}</span>
               </div>
               <span className="countdown-pose-tip">
-                Pose {currentShotIndex} of {targetShotCount}! Strike a pose!
+                {t('step2.poseTip', { current: currentShotIndex, total: targetShotCount })}
               </span>
             </div>
           )}
@@ -489,7 +490,7 @@ export default function CameraBooth({
           {isRecordingVideo && (
             <div className="recording-indicator-badge">
               <span className="rec-dot" />
-              <span>REC BTS MOMENT</span>
+              <span>{t('step2.recBts')}</span>
             </div>
           )}
 
@@ -512,19 +513,19 @@ export default function CameraBooth({
             <button
               className={`overlay-pill-btn ${isMirrored ? 'active' : ''}`}
               onClick={() => setIsMirrored(!isMirrored)}
-              title="Mirror Camera"
+              title={t('step2.mirror')}
             >
               <FlipHorizontal size={15} />
-              <span>Mirror</span>
+              <span>{t('step2.mirror')}</span>
             </button>
 
             <button
               className={`overlay-pill-btn ${recordBtsVideo ? 'active' : ''}`}
               onClick={() => setRecordBtsVideo(!recordBtsVideo)}
-              title="Record Behind the Scenes Video"
+              title={recordBtsVideo ? t('step2.btsOn') : t('step2.btsOff')}
             >
               {recordBtsVideo ? <Video size={15} /> : <VideoOff size={15} />}
-              <span>{recordBtsVideo ? 'BTS Video ON' : 'BTS Video OFF'}</span>
+              <span>{recordBtsVideo ? t('step2.btsOn') : t('step2.btsOff')}</span>
             </button>
 
             {devices.length > 1 && (
@@ -546,7 +547,7 @@ export default function CameraBooth({
         {/* Live Filter Bar with Clear "Original (No Filter)" Option */}
         <div className="live-filters-strip">
           <div className="strip-title">
-            <span>Camera Filter:</span>
+            <span>{t('step2.camFilter')}</span>
           </div>
 
           <div className="filter-pill-list">
@@ -563,7 +564,7 @@ export default function CameraBooth({
                   title={f.subtitle}
                 >
                   <span>{f.name}</span>
-                  {f.isNone && isSelected && <span className="none-active-tag">Raw</span>}
+                  {f.isNone && isSelected && <span className="none-active-tag">{t('step2.raw')}</span>}
                 </button>
               );
             })}
@@ -574,10 +575,10 @@ export default function CameraBooth({
             <button
               className="quick-reset-filter-btn"
               onClick={handleResetFilter}
-              title="Remove filter"
+              title={t('step2.resetOriginal')}
             >
               <RotateCcw size={13} />
-              <span>Reset to Original</span>
+              <span>{t('step2.resetOriginal')}</span>
             </button>
           )}
         </div>
@@ -587,11 +588,11 @@ export default function CameraBooth({
           <div className="booth-live-filmstrip-tray">
             <div className="filmstrip-tray-header">
               <span className="tray-title">
-                Captured Shots ({capturedBatch.length}/{targetShotCount})
+                {t('step2.capturedShots', { current: capturedBatch.length, target: targetShotCount })}
               </span>
               {capturedBatch.length >= (currentLayout.slots || 1) && (
                 <button className="tray-proceed-btn" onClick={handleFinishEarly}>
-                  <span>Pick & Arrange Poses ({capturedBatch.length} shots) →</span>
+                  <span>{t('step2.pickArrange', { count: capturedBatch.length })}</span>
                 </button>
               )}
             </div>
@@ -617,7 +618,7 @@ export default function CameraBooth({
         <div className="booth-control-dock">
           {/* Shoot Mode & Shot Count */}
           <div className="control-group">
-            <span className="control-label">Shoot Mode</span>
+            <span className="control-label">{t('step2.shootMode')}</span>
             <div className="toggle-group mode-toggle-group">
               <button
                 className={`toggle-option ${shootMode === 'auto' ? 'active' : ''}`}
@@ -626,9 +627,8 @@ export default function CameraBooth({
                   setShootMode('auto');
                 }}
                 disabled={isShooting}
-                title="Takes shots in sequence with timer"
               >
-                Auto Timer
+                {t('step2.autoTimer')}
               </button>
               <button
                 className={`toggle-option ${shootMode === 'manual' ? 'active' : ''}`}
@@ -637,14 +637,13 @@ export default function CameraBooth({
                   setShootMode('manual');
                 }}
                 disabled={isShooting}
-                title="Take shots at your own pace with button or Spacebar"
               >
-                Manual Snap
+                {t('step2.manualSnap')}
               </button>
             </div>
 
             <div className="target-shots-pills-row">
-              <span className="shots-pills-label">Target:</span>
+              <span className="shots-pills-label">{t('step2.target')}</span>
               {[4, 6, 8].map((cnt) => (
                 <button
                   key={cnt}
@@ -655,7 +654,7 @@ export default function CameraBooth({
                   }}
                   disabled={isShooting}
                 >
-                  {cnt} Shots
+                  {t('step2.shotsCount', { count: cnt })}
                 </button>
               ))}
             </div>
@@ -667,7 +666,6 @@ export default function CameraBooth({
               className={`big-shutter-btn ${isShooting ? 'shooting' : ''}`}
               onClick={shootMode === 'auto' ? startPhotoSession : handleManualSnap}
               disabled={isShooting || !hasCamera}
-              title={shootMode === 'auto' ? 'Start Photo Session' : 'Snap Photo'}
             >
               <div className="shutter-inner">
                 <Camera size={34} />
@@ -675,27 +673,26 @@ export default function CameraBooth({
             </button>
             <span className="shutter-text">
               {isShooting
-                ? `Snapping Shot ${currentShotIndex}/${targetShotCount}...`
+                ? t('step2.snapping', { current: currentShotIndex, total: targetShotCount })
                 : shootMode === 'auto'
-                ? `Start ${targetShotCount}-Shot Session`
-                : `Snap Shot #${capturedBatch.length + 1} (or Spacebar)`}
+                ? t('step2.startSession', { count: targetShotCount })
+                : t('step2.snapShot', { num: capturedBatch.length + 1 })}
             </span>
-            <span className="spacebar-hint">Press Spacebar to snap at any time</span>
+            <span className="spacebar-hint">{t('step2.spacebarHint')}</span>
 
             {capturedBatch.length >= (currentLayout.slots || 1) && !isShooting && (
               <button
                 className="finish-early-cute-btn"
                 onClick={handleFinishEarly}
-                title="Proceed to Step 3: Pick Poses"
               >
-                <span>Done Posing ({capturedBatch.length} shots) →</span>
+                <span>{t('step2.donePosing', { count: capturedBatch.length })}</span>
               </button>
             )}
           </div>
 
           {/* Timer & Alternatives */}
           <div className="control-group">
-            <span className="control-label">Timer & Upload</span>
+            <span className="control-label">{t('step2.timerUpload')}</span>
             <div className="toggle-group">
               <button
                 className={`toggle-option ${countdownDuration === 0 ? 'active' : ''}`}
@@ -705,7 +702,7 @@ export default function CameraBooth({
                 }}
                 disabled={isShooting}
               >
-                Instant
+                {t('step2.instant')}
               </button>
               <button
                 className={`toggle-option ${countdownDuration === 3 ? 'active' : ''}`}
@@ -727,8 +724,8 @@ export default function CameraBooth({
               >
                 <Timer size={14} /> 5s
               </button>
-              <label className="toggle-option upload-alt" title="Upload Photos">
-                <Upload size={14} /> Upload
+              <label className="toggle-option upload-alt" title={t('common.upload')}>
+                <Upload size={14} /> {t('common.upload')}
                 <input
                   type="file"
                   multiple
@@ -744,9 +741,9 @@ export default function CameraBooth({
         {/* Quick Sample Photos Banner if camera unavailable */}
         {!hasCamera && (
           <div className="sample-quick-banner">
-            <span>Don't have a webcam handy?</span>
+            <span>{t('step2.noWebcam')}</span>
             <button className="cute-text-btn" onClick={handleUseSample}>
-              Click here to test with sample photos
+              {t('step2.testSample')}
             </button>
           </div>
         )}

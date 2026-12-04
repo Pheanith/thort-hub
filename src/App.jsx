@@ -29,10 +29,12 @@ import {
   deleteSavedVideo
 } from './utils/storage';
 import { playPop, playSparkleFanfare, isSoundEnabled, toggleSound } from './utils/audio';
+import { useLanguage } from './utils/languageContext';
 import { preloadAllFrames } from './utils/framePreloader';
 import confetti from 'canvas-confetti';
 
 export default function App() {
+  const { lang, toggleLanguage, t } = useLanguage();
   // Step 1: 'layout' -> Step 2: 'booth' -> Step 3: 'poses' -> Step 4: 'editor' | 'memory'
   const [activeTab, setActiveTab] = useState('layout');
   const [previousTab, setPreviousTab] = useState('layout');
@@ -133,9 +135,9 @@ export default function App() {
     setIsSoundMuted(!newState);
     if (newState) {
       playPop();
-      showToast('Sound effects enabled');
+      showToast(t('toast.soundOn'));
     } else {
-      showToast('Sound effects muted');
+      showToast(t('toast.soundOff'));
     }
   };
 
@@ -143,9 +145,16 @@ export default function App() {
     playPop();
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
-      showToast(next === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+      showToast(next === 'dark' ? t('toast.darkOn') : t('toast.lightOn'));
       return next;
     });
+  };
+
+  const handleToggleLanguage = () => {
+    playPop();
+    const nextLang = lang === 'en' ? 'km' : 'en';
+    toggleLanguage();
+    showToast(nextLang === 'km' ? t('toast.langKm') : t('toast.langEn'));
   };
 
   const handleUndoDoodle = () => {
@@ -524,24 +533,24 @@ export default function App() {
       if (saved) {
         setSavedPhotos((prev) => [saved, ...prev]);
         playSparkleFanfare();
-        showToast('Saved to Memory Book');
+        showToast(t('toast.savedMemory'));
       }
     } catch (e) {
       console.error(e);
-      showToast('Failed to save.');
+      showToast(t('toast.saveFailed'));
     }
   };
 
   const handleDeletePhoto = async (id) => {
     await deleteSavedPhoto(id);
     setSavedPhotos((prev) => prev.filter((p) => p.id !== id));
-    showToast('Photo deleted from Memory Book');
+    showToast(t('toast.photoDeleted'));
   };
 
   const handleDeleteVideo = async (id) => {
     await deleteSavedVideo(id);
     setSavedVideos((prev) => prev.filter((v) => v.id !== id));
-    showToast('Video deleted from Memory Book');
+    showToast(t('toast.videoDeleted'));
   };
 
   return (
@@ -562,6 +571,7 @@ export default function App() {
         onToggleSound={handleToggleSound}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        onToggleLanguage={handleToggleLanguage}
       />
 
       {/* Main Content Area */}
@@ -753,8 +763,8 @@ export default function App() {
           aspectRatio={getSlotAspectRatio(currentLayout.id, cropSession?.slotIdx ?? 0)}
           title={
             cropSession
-              ? `Crop Slot ${cropSession.slotIdx + 1}`
-              : 'Crop Photo'
+              ? t('crop.slotTitle', { slot: cropSession.slotIdx + 1 })
+              : t('crop.defaultTitle')
           }
           onApplyCrop={handleApplyCropResult}
           onUseAutoCrop={() =>

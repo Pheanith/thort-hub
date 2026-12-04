@@ -6,8 +6,10 @@ import {
   shareDataUrlAsFile
 } from '../../utils/canvasExport';
 import { playPop } from '../../utils/audio';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function ExportModal({ exportData, onClose }) {
+  const { t } = useLanguage();
   const [statusMsg, setStatusMsg] = useState('');
   const supportsShare = canShareImageFiles();
 
@@ -26,11 +28,11 @@ export default function ExportModal({ exportData, onClose }) {
     playPop();
     try {
       await shareDataUrlAsFile(exportData.dataUrl, exportData.filename);
-      setStatusMsg('Saved / Shared!');
+      setStatusMsg(t('export.shared'));
     } catch (err) {
       if (err?.name !== 'AbortError') {
         downloadDataUrl(exportData.dataUrl, exportData.filename);
-        setStatusMsg('Download started');
+        setStatusMsg(t('export.started'));
       }
     }
   };
@@ -38,7 +40,7 @@ export default function ExportModal({ exportData, onClose }) {
   const handleDirectDownload = () => {
     playPop();
     downloadDataUrl(exportData.dataUrl, exportData.filename);
-    setStatusMsg('Download started');
+    setStatusMsg(t('export.started'));
   };
 
   return (
@@ -63,8 +65,8 @@ export default function ExportModal({ exportData, onClose }) {
         </button>
 
         <div className="export-ready-header">
-          <h3 id="export-ready-title">Your Photo Strip is Ready!</h3>
-          <p>Tap a button below, or press &amp; hold the image to save directly to your Photos.</p>
+          <h3 id="export-ready-title">{t('export.title')}</h3>
+          <p>{t('export.subtitle')}</p>
         </div>
 
         <div className="export-ready-img-wrap">
@@ -83,7 +85,7 @@ export default function ExportModal({ exportData, onClose }) {
               onClick={handleShareOrSave}
             >
               <Share2 size={17} />
-              <span>Save to Photos / Share</span>
+              <span>{t('export.saveShare')}</span>
             </button>
           )}
 
@@ -93,7 +95,7 @@ export default function ExportModal({ exportData, onClose }) {
             onClick={handleDirectDownload}
           >
             <Download size={17} />
-            <span>Download PNG</span>
+            <span>{t('export.downloadPng')}</span>
           </button>
         </div>
 

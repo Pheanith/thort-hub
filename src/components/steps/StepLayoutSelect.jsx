@@ -10,6 +10,7 @@ import {
 import { playPop } from '../../utils/audio';
 import PhotoStripPreview from '../editor/PhotoStripPreview';
 import { DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function StepLayoutSelect({
   currentLayout,
@@ -26,6 +27,7 @@ export default function StepLayoutSelect({
   onUploadPhotos,
   photoOffsets = []
 }) {
+  const { t } = useLanguage();
   const [showFullPageModal, setShowFullPageModal] = useState(false);
   const [poseFilter, setPoseFilter] = useState('all');
   const [viewportHeight, setViewportHeight] = useState(
@@ -81,9 +83,9 @@ export default function StepLayoutSelect({
     <div className="step-layout-select-wrapper">
       {/* Step Header */}
       <div className="wizard-step-banner">
-        <div className="wizard-step-tag">Step 1 of 4 • Choose Strip Format</div>
-        <h2>Choose Your Frame Style & Entry Mode</h2>
-        <p>Pick your favorite frame design and pose count, then take photos or upload from your device.</p>
+        <div className="wizard-step-tag">{t('step1.tag')}</div>
+        <h2>{t('step1.title')}</h2>
+        <p>{t('step1.subtitle')}</p>
       </div>
 
       <div className="step1-studio-layout">
@@ -94,8 +96,8 @@ export default function StepLayoutSelect({
             <div className="col-header">
               <span className="step-num">1</span>
               <div>
-                <h3>Select Frame Style & Layout</h3>
-                <span className="col-subtitle">Choose your photostrip design, pose count, and format</span>
+                <h3>{t('step1.colTitle')}</h3>
+                <span className="col-subtitle">{t('step1.colSubtitle')}</span>
               </div>
             </div>
 
@@ -111,7 +113,7 @@ export default function StepLayoutSelect({
                   setPoseFilter('all');
                 }}
               >
-                All <span className="frame-filter-count">{LAYOUTS.length}</span>
+                {t('common.all')} <span className="frame-filter-count">{LAYOUTS.length}</span>
               </button>
               {uniquePoseCounts.map((cnt) => {
                 const countInGroup = LAYOUTS.filter((l) => l.slots === cnt).length;
@@ -127,7 +129,7 @@ export default function StepLayoutSelect({
                       setPoseFilter(cnt);
                     }}
                   >
-                    {cnt} Poses <span className="frame-filter-count">{countInGroup}</span>
+                    {t('step1.filterPoses', { count: cnt })} <span className="frame-filter-count">{countInGroup}</span>
                   </button>
                 );
               })}
@@ -180,7 +182,7 @@ export default function StepLayoutSelect({
                     <div className="layout-pick-info">
                       <span className="layout-pick-name">{lyt.name}</span>
                       <div className="layout-pick-meta-row">
-                        <span className="layout-poses-badge">{lyt.slots} Poses</span>
+                        <span className="layout-poses-badge">{t('step1.filterPoses', { count: lyt.slots })}</span>
                         {lyt.aspectRatio && (
                           <span className="layout-ratio-badge">{lyt.aspectRatio}</span>
                         )}
@@ -203,10 +205,10 @@ export default function StepLayoutSelect({
           <div className="step1-showcase-sticky-card">
             <div className="showcase-header-bar">
               <div className="showcase-title-group">
-                <span className="showcase-step-label">Live Preview</span>
-                <h4>Actual Size Output Preview</h4>
+                <span className="showcase-step-label">{t('step1.livePreview')}</span>
+                <h4>{t('step1.actualSize')}</h4>
                 <span className="showcase-meta-tag">
-                  {currentLayout.name} • {currentLayout.slots} Poses ({currentLayout.aspectRatio})
+                  {currentLayout.name} • {t('step1.filterPoses', { count: currentLayout.slots })} ({currentLayout.aspectRatio})
                 </span>
               </div>
               <button
@@ -216,10 +218,10 @@ export default function StepLayoutSelect({
                   playPop();
                   setShowFullPageModal(true);
                 }}
-                title="Expand to Full Page Preview"
+                title={t('step1.fullPageBtn')}
               >
                 <Maximize2 size={15} />
-                <span>Full Page Preview</span>
+                <span>{t('step1.fullPageBtn')}</span>
               </button>
             </div>
 
@@ -230,11 +232,11 @@ export default function StepLayoutSelect({
                 playPop();
                 setShowFullPageModal(true);
               }}
-              title="Click to open Full Page Preview"
+              title={t('step1.clickFullView')}
             >
               <div className="stage-hover-expand-pill">
                 <Maximize2 size={13} />
-                <span>Click for Full View</span>
+                <span>{t('step1.clickFullView')}</span>
               </div>
               <PhotoStripPreview
                 photos={displayPhotos}
@@ -257,12 +259,12 @@ export default function StepLayoutSelect({
                 onClick={onProceedToCamera}
               >
                 <Camera size={18} />
-                <span>Enter Photo Booth Studio</span>
+                <span>{t('step1.enterStudio')}</span>
               </button>
               
               <label className="secondary-upload-btn-card">
                 <Upload size={16} />
-                <span>Or Upload Photos from Device</span>
+                <span>{t('step1.uploadDevice')}</span>
                 <input
                   type="file"
                   multiple
@@ -273,7 +275,7 @@ export default function StepLayoutSelect({
               </label>
 
               <p className="proceed-hint-txt">
-                Pose in the booth or upload your photos. You'll review, crop, and arrange your shots next.
+                {t('step1.hint')}
               </p>
             </div>
           </div>
@@ -290,7 +292,7 @@ export default function StepLayoutSelect({
                   {currentLayout.name.toUpperCase()} • {currentLayout.slots} POSES
                 </span>
                 <h3>
-                  {currentLayout.name} Frame Preview
+                  {t('step1.framePreviewTitle', { name: currentLayout.name })}
                 </h3>
                 <span className="full-page-scale-tag">
                   {currentLayout.id === 'grunge-chaos' || currentTheme.isGrungeChaosFrame
@@ -353,11 +355,11 @@ export default function StepLayoutSelect({
                 }}
               >
                 <Camera size={18} />
-                <span>Enter Photo Booth</span>
+                <span>{t('step1.enterBooth')}</span>
               </button>
               <label className="full-page-action-btn secondary">
                 <Upload size={18} />
-                <span>Upload Photos From Device</span>
+                <span>{t('step1.uploadFromDevice')}</span>
                 <input
                   type="file"
                   multiple

@@ -12,6 +12,7 @@ import { playPop } from '../../utils/audio';
 import { LAYOUTS } from '../../data/themes';
 import PhotoStripPreview from '../editor/PhotoStripPreview';
 import { DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function StepPosePicker({
   allCapturedPhotos = [],
@@ -33,6 +34,7 @@ export default function StepPosePicker({
   onUpdatePhotoOffset,
   onCropPhoto
 }) {
+  const { t } = useLanguage();
   const [targetedSlot, setTargetedSlot] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(
     typeof window !== 'undefined' ? window.innerHeight : 800
@@ -101,17 +103,15 @@ export default function StepPosePicker({
                 <button
                   className="quick-helper-btn"
                   onClick={onAutoSelectBest}
-                  title="Auto select top poses"
                 >
-                  <span>Auto-Select Top {currentLayout.slots}</span>
+                  <span>{t('step3.autoSelect', { count: currentLayout.slots })}</span>
                 </button>
                 <button
                   className="quick-helper-btn"
                   onClick={onShuffleSelection}
-                  title="Shuffle photo selection"
                 >
                   <Shuffle size={13} />
-                  <span>Shuffle</span>
+                  <span>{t('step3.shuffle')}</span>
                 </button>
               </div>
             </div>
@@ -139,9 +139,9 @@ export default function StepPosePicker({
                       )}
                     </div>
                     <div className="slot-pill-meta">
-                      <span className="slot-pill-title">Slot {slotIdx + 1}</span>
+                      <span className="slot-pill-title">{t('common.slot', { slot: slotIdx + 1 })}</span>
                       <span className="slot-pill-sub">
-                        {hasPhoto ? `Pose #${photoIdx + 1}` : 'Tap to fill'}
+                        {hasPhoto ? t('step3.poseNum', { num: photoIdx + 1 }) : t('step3.tapToFill')}
                       </span>
                     </div>
                     {isTarget && <span className="target-indicator-dot" />}
@@ -154,7 +154,7 @@ export default function StepPosePicker({
             <div className="slot-framing-adjust-box">
               <div className="framing-header">
                 <span className="framing-label">
-                  Adjust Vertical Crop for Slot {targetedSlot + 1}:
+                  {t('step3.adjustCrop', { slot: targetedSlot + 1 })}
                 </span>
                 <div className="quick-crop-presets">
                   <button
@@ -162,21 +162,21 @@ export default function StepPosePicker({
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 20)}
                   >
-                    Top
+                    {t('common.top')}
                   </button>
                   <button
                     type="button"
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 50)}
                   >
-                    Center
+                    {t('common.center')}
                   </button>
                   <button
                     type="button"
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 80)}
                   >
-                    Bottom
+                    {t('common.bottom')}
                   </button>
                 </div>
               </div>
@@ -194,9 +194,9 @@ export default function StepPosePicker({
           {/* 8-Photo Gallery Grid */}
           <div className="all-captured-photos-section">
             <div className="section-title-row">
-              <h4>All {allCapturedPhotos.length} Shots Taken:</h4>
+              <h4>{t('step3.allShots', { count: allCapturedPhotos.length })}</h4>
               <span className="section-tip-badge">
-                Currently filling <strong>Slot {targetedSlot + 1}</strong>
+                {t('step3.currentlyFilling', { slot: targetedSlot + 1 })}
               </span>
             </div>
 
@@ -222,7 +222,7 @@ export default function StepPosePicker({
                         className="shot-thumbnail-img"
                         style={{ filter: currentFilter?.cssFilter || 'none' }}
                       />
-                      <span className="shot-number-tag">Shot #{idx + 1}</span>
+                      <span className="shot-number-tag">{t('step3.shotNum', { num: idx + 1 })}</span>
 
                       {onCropPhoto && (
                         <button
@@ -232,23 +232,23 @@ export default function StepPosePicker({
                             e.stopPropagation();
                             onCropPhoto(idx);
                           }}
-                          title={`Crop Shot #${idx + 1} to fit frame`}
+                          title={t('common.crop')}
                         >
                           <Crop size={12} />
-                          <span>Crop</span>
+                          <span>{t('common.crop')}</span>
                         </button>
                       )}
 
                       {isSelected && (
                         <div className="shot-assigned-badge">
                           <CheckCircle2 size={15} />
-                          <span>Slot {slotIndex + 1}</span>
+                          <span>{t('common.slot', { slot: slotIndex + 1 })}</span>
                         </div>
                       )}
 
                       {!isSelected && (
                         <div className="shot-hover-overlay">
-                          <span>+ Place in Slot {targetedSlot + 1}</span>
+                          <span>{t('step3.placeInSlot', { slot: targetedSlot + 1 })}</span>
                         </div>
                       )}
                     </div>
@@ -262,12 +262,12 @@ export default function StepPosePicker({
           <div className="curation-bottom-actions">
             <button className="secondary-curation-btn" onClick={onRetakePhotos}>
               <RefreshCw size={16} />
-              <span>← Retake Photos in Booth</span>
+              <span>{t('step3.retakeBooth')}</span>
             </button>
 
             <button className="primary-curation-proceed-btn" onClick={onProceedToEditor}>
               <Palette size={18} />
-              <span>Next: Decorate & Export (Step 4) →</span>
+              <span>{t('step3.nextDecorate')}</span>
             </button>
           </div>
         </div>
@@ -277,11 +277,11 @@ export default function StepPosePicker({
           <div className="side-preview-header">
             <div className="side-preview-title-block">
               <span className="side-preview-step-badge">
-                <Sparkles size={13} /> Live Strip Preview
+                <Sparkles size={13} /> {t('step3.liveStripPreview')}
               </span>
               <h4>{currentTheme.name}</h4>
               <span className="side-preview-slot-indicator">
-                Targeting Slot #{targetedSlot + 1} of {currentLayout.slots} (Click strip slot to change)
+                {t('step3.targetingSlot', { slot: targetedSlot + 1, total: currentLayout.slots })}
               </span>
             </div>
             <span className="side-theme-pill">{currentLayout.name}</span>

@@ -21,6 +21,7 @@ import { THEMES, LAYOUTS } from '../../data/themes';
 import { FILTERS } from '../../data/filters';
 import { STICKERS, STICKER_CATEGORIES } from '../../data/stickers';
 import { playPop } from '../../utils/audio';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function EditorControls({
   currentTheme: _currentTheme,
@@ -62,6 +63,7 @@ export default function EditorControls({
   targetedSlot = 0,
   setTargetedSlot = () => {}
 }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState(LAYOUTS.length > 1 ? 'frames' : 'filters');
   const [stickerCat, setStickerCat] = useState('all');
 
@@ -100,7 +102,7 @@ export default function EditorControls({
             }}
           >
             <LayoutIcon size={16} />
-            <span>Frames</span>
+            <span>{t('editor.frames')}</span>
           </button>
         )}
         <button
@@ -111,7 +113,7 @@ export default function EditorControls({
           }}
         >
           <Sparkles size={16} />
-          <span>Filters</span>
+          <span>{t('editor.filters')}</span>
           {hasFilterApplied && <span className="active-dot-pip" />}
         </button>
         <button
@@ -122,7 +124,7 @@ export default function EditorControls({
           }}
         >
           <Crop size={16} />
-          <span>Crop</span>
+          <span>{t('editor.crop')}</span>
         </button>
         <button
           className={`control-tab-btn ${activeTab === 'stickers' ? 'active' : ''}`}
@@ -132,7 +134,7 @@ export default function EditorControls({
           }}
         >
           <Sticker size={16} />
-          <span>Stickers</span>
+          <span>{t('editor.stickers')}</span>
         </button>
         <button
           className={`control-tab-btn ${activeTab === 'doodle' ? 'active' : ''}`}
@@ -142,7 +144,7 @@ export default function EditorControls({
           }}
         >
           <PenTool size={16} />
-          <span>Doodle</span>
+          <span>{t('editor.doodle')}</span>
         </button>
         <button
           className={`control-tab-btn ${activeTab === 'photos' ? 'active' : ''}`}
@@ -152,7 +154,7 @@ export default function EditorControls({
           }}
         >
           <Camera size={16} />
-          <span>Swap Shots</span>
+          <span>{t('editor.swapShots')}</span>
         </button>
       </div>
 
@@ -162,24 +164,24 @@ export default function EditorControls({
         {activeTab === 'filters' && (
           <div className="tool-section">
             <div className="section-header-row">
-              <h4>Photo Aesthetic Filters</h4>
+              <h4>{t('editor.aestheticFilters')}</h4>
               {hasFilterApplied && (
                 <button className="clear-link-btn" onClick={handleResetFilter}>
-                  <RotateCcw size={13} /> Reset to Original
+                  <RotateCcw size={13} /> {t('editor.resetOriginal')}
                 </button>
               )}
             </div>
 
             {hasFilterApplied ? (
               <div className="filter-active-notice">
-                <span>Active: <strong>{currentFilter.name}</strong></span>
+                <span>{t('editor.activeFilter', { name: currentFilter.name })}</span>
                 <button className="remove-filter-btn" onClick={handleResetFilter}>
-                  <X size={14} /> Remove Filter
+                  <X size={14} /> {t('editor.removeFilter')}
                 </button>
               </div>
             ) : (
               <div className="filter-original-notice">
-                <span>Original Camera Colors (No Filter)</span>
+                <span>{t('editor.noFilterNotice')}</span>
               </div>
             )}
 
@@ -198,7 +200,7 @@ export default function EditorControls({
                     <span className="filter-color-dot" style={{ background: flt.badgeColor }} />
                     <div className="filter-info-group">
                       <span className="filter-title">
-                        {flt.name} {flt.isNone ? '(Default)' : ''}
+                        {flt.name} {flt.isNone ? t('editor.defaultTag') : ''}
                       </span>
                       <span className="filter-sub">{flt.subtitle}</span>
                     </div>
@@ -214,11 +216,11 @@ export default function EditorControls({
         {activeTab === 'crop' && (
           <div className="tool-section editor-crop-section">
             <div className="section-header-row">
-              <h4>Crop &amp; Frame Photos</h4>
-              <span className="crop-default-badge">Auto-Crop Default</span>
+              <h4>{t('editor.cropFrameTitle')}</h4>
+              <span className="crop-default-badge">{t('editor.autoCropBadge')}</span>
             </div>
             <p className="tool-hint-text">
-              Photos auto-crop to fit each slot by default. Pick any slot below to manually pan, zoom, and crop it yourself.
+              {t('editor.cropHint')}
             </p>
 
             {/* Slot Selector Row */}
@@ -244,7 +246,7 @@ export default function EditorControls({
                         <span>{slotIdx + 1}</span>
                       )}
                     </div>
-                    <span className="editor-slot-label">Slot {slotIdx + 1}</span>
+                    <span className="editor-slot-label">{t('common.slot', { slot: slotIdx + 1 })}</span>
                     {isTarget && <span className="slot-target-pip" />}
                   </div>
                 );
@@ -268,7 +270,7 @@ export default function EditorControls({
                     onClick={() => onCropPhoto && onCropPhoto(targetPhotoIdx, targetedSlot)}
                   >
                     <Crop size={16} />
-                    <span>Manual Crop Slot {targetedSlot + 1}</span>
+                    <span>{t('editor.manualCropSlot', { slot: targetedSlot + 1 })}</span>
                   </button>
 
                   <button
@@ -278,7 +280,7 @@ export default function EditorControls({
                     onClick={() => onResetPhotoCrop && onResetPhotoCrop(targetPhotoIdx, targetedSlot)}
                   >
                     <RotateCcw size={14} />
-                    <span>Reset to Auto-Crop</span>
+                    <span>{t('editor.resetAutoCrop')}</span>
                   </button>
                 </div>
               );
@@ -288,7 +290,7 @@ export default function EditorControls({
             <div className="slot-framing-adjust-box editor-framing-box">
               <div className="framing-header">
                 <span className="framing-label">
-                  Quick Vertical Shift (Slot {targetedSlot + 1}):
+                  {t('editor.quickVerticalShift', { slot: targetedSlot + 1 })}
                 </span>
                 <div className="quick-crop-presets">
                   <button
@@ -296,21 +298,21 @@ export default function EditorControls({
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 20)}
                   >
-                    Top
+                    {t('common.top')}
                   </button>
                   <button
                     type="button"
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 50)}
                   >
-                    Center
+                    {t('common.center')}
                   </button>
                   <button
                     type="button"
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 80)}
                   >
-                    Bottom
+                    {t('common.bottom')}
                   </button>
                 </div>
               </div>
@@ -330,10 +332,10 @@ export default function EditorControls({
         {activeTab === 'stickers' && (
           <div className="tool-section">
             <div className="section-header-row">
-              <h4>Cute Anime & Character Stickers</h4>
+              <h4>{t('editor.stickersTitle')}</h4>
               {stickersCount > 0 && (
                 <button className="clear-link-btn" onClick={onClearStickers}>
-                  <Trash2 size={13} /> Clear ({stickersCount})
+                  <Trash2 size={13} /> {t('common.clear')} ({stickersCount})
                 </button>
               )}
             </div>
@@ -380,17 +382,17 @@ export default function EditorControls({
         {activeTab === 'doodle' && (
           <div className="tool-section">
             <div className="section-header-row">
-              <h4>Hand-Drawn Pen Doodles</h4>
+              <h4>{t('editor.doodlesTitle')}</h4>
               <div className="doodle-header-actions">
                 <button
                   className="clear-link-btn undo-btn"
                   onClick={onUndoDoodle}
-                  title="Undo last stroke"
+                  title={t('common.undo')}
                 >
-                  <Undo2 size={13} /> Undo
+                  <Undo2 size={13} /> {t('common.undo')}
                 </button>
-                <button className="clear-link-btn" onClick={onClearDoodles} title="Clear all drawings">
-                  <Trash2 size={13} /> Clear
+                <button className="clear-link-btn" onClick={onClearDoodles} title={t('common.clear')}>
+                  <Trash2 size={13} /> {t('common.clear')}
                 </button>
               </div>
             </div>
@@ -405,15 +407,15 @@ export default function EditorControls({
                     setIsDoodleActive(e.target.checked);
                   }}
                 />
-                <span>Enable Drawing Pen</span>
+                <span>{t('editor.enablePen')}</span>
               </label>
               <span className="doodle-status-hint">
-                {isDoodleActive ? 'Drawing active: drag on the strip to draw' : 'Drawing disabled'}
+                {isDoodleActive ? t('editor.drawingActive') : t('editor.drawingDisabled')}
               </span>
             </div>
 
             <div className="color-palette-group">
-              <span className="control-label">Brush Color</span>
+              <span className="control-label">{t('editor.brushColor')}</span>
               <div className="colors-row">
                 {DOODLE_COLORS.map((c) => (
                   <button
@@ -430,7 +432,7 @@ export default function EditorControls({
             </div>
 
             <div className="brush-size-group">
-              <span className="control-label">Brush Size ({doodleSize}px)</span>
+              <span className="control-label">{t('editor.brushSize', { size: doodleSize })}</span>
               <input
                 type="range"
                 min="2"
@@ -447,10 +449,10 @@ export default function EditorControls({
         {activeTab === 'photos' && (
           <div className="tool-section editor-photos-section">
             <div className="section-header-row">
-              <h4>Swap & Pick Poses ({selectedIndices?.length || 0}/{currentLayout.slots})</h4>
+              <h4>{t('editor.swapTitle', { selected: selectedIndices?.length || 0, total: currentLayout.slots })}</h4>
             </div>
             <p className="tool-hint-text">
-              Select a frame slot, then tap any of your {allCapturedPhotos.length} shots to swap it in!
+              {t('editor.swapHint', { count: allCapturedPhotos.length })}
             </p>
 
             {/* Target Slot Pills Row */}
@@ -476,7 +478,7 @@ export default function EditorControls({
                         <span>{slotIdx + 1}</span>
                       )}
                     </div>
-                    <span className="editor-slot-label">Slot {slotIdx + 1}</span>
+                    <span className="editor-slot-label">{t('common.slot', { slot: slotIdx + 1 })}</span>
                     {isTarget && <span className="slot-target-pip" />}
                   </div>
                 );
@@ -487,7 +489,7 @@ export default function EditorControls({
             <div className="slot-framing-adjust-box editor-framing-box">
               <div className="framing-header">
                 <span className="framing-label">
-                  ↔️ Adjust Vertical Crop for Slot {targetedSlot + 1}:
+                  {t('editor.quickVerticalShift', { slot: targetedSlot + 1 })}
                 </span>
                 <div className="quick-crop-presets">
                   <button
@@ -495,21 +497,21 @@ export default function EditorControls({
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 20)}
                   >
-                    Top
+                    {t('common.top')}
                   </button>
                   <button
                     type="button"
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 50)}
                   >
-                    Center
+                    {t('common.center')}
                   </button>
                   <button
                     type="button"
                     className="crop-preset-btn"
                     onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 80)}
                   >
-                    Bottom
+                    {t('common.bottom')}
                   </button>
                 </div>
               </div>
@@ -541,11 +543,11 @@ export default function EditorControls({
                     }}
                   >
                     <img src={photoSrc} alt={`Shot ${idx + 1}`} />
-                    <span className="editor-pose-num">Pose #{idx + 1}</span>
+                    <span className="editor-pose-num">{t('step3.poseNum', { num: idx + 1 })}</span>
                     {isSelected ? (
-                      <span className="editor-pose-slot-tag">Slot {slotIndex + 1}</span>
+                      <span className="editor-pose-slot-tag">{t('common.slot', { slot: slotIndex + 1 })}</span>
                     ) : (
-                      <span className="editor-pose-add-tag">+ Put in Slot {targetedSlot + 1}</span>
+                      <span className="editor-pose-add-tag">{t('editor.putInSlot', { slot: targetedSlot + 1 })}</span>
                     )}
                   </div>
                 );
@@ -556,15 +558,15 @@ export default function EditorControls({
             <div className="editor-poses-actions">
               <button className="editor-pose-action-btn" onClick={onAutoSelectBest}>
                 <Sparkles size={14} />
-                <span>Auto-Pick Top {currentLayout.slots}</span>
+                <span>{t('editor.autoPickTop', { count: currentLayout.slots })}</span>
               </button>
               <button className="editor-pose-action-btn" onClick={onShuffleSelection}>
                 <Shuffle size={14} />
-                <span>Shuffle Poses</span>
+                <span>{t('editor.shufflePoses')}</span>
               </button>
               <button className="editor-pose-action-btn" onClick={onRetakePhotos}>
                 <Camera size={14} />
-                <span>Retake in Booth</span>
+                <span>{t('editor.retakeInBooth')}</span>
               </button>
             </div>
           </div>
@@ -574,7 +576,7 @@ export default function EditorControls({
         {activeTab === 'frames' && (
           <div className="tool-section">
             <div className="section-header-row">
-              <h4>Switch Frame Style & Layout</h4>
+              <h4>{t('editor.switchFrameTitle')}</h4>
             </div>
 
             <div className="layouts-option-list">
@@ -600,7 +602,7 @@ export default function EditorControls({
                     <div className="layout-card-info">
                       <div className="layout-card-title-row">
                         <span className="layout-card-name">{lyt.name}</span>
-                        <span className="layout-poses-badge">{lyt.slots} Poses</span>
+                        <span className="layout-poses-badge">{t('step1.filterPoses', { count: lyt.slots })}</span>
                       </div>
                       <span className="layout-card-desc">
                         {matchingTheme?.tagline || lyt.description}
@@ -623,25 +625,25 @@ export default function EditorControls({
           disabled={isExporting}
         >
           <Download size={18} />
-          <span>{isExporting ? 'Rendering HD Strip...' : 'Export Strip (PNG)'}</span>
+          <span>{isExporting ? t('editor.rendering') : t('editor.exportPng')}</span>
         </button>
 
         {hasVideo && (
           <button className="cute-export-btn secondary" onClick={onExportVideo}>
             <Video size={17} />
-            <span>Download BTS Video</span>
+            <span>{t('editor.downloadBts')}</span>
           </button>
         )}
 
         <div className="secondary-action-row">
-          <button className="cute-action-btn" onClick={onSaveToMemory} title="Save to Memory Book">
+          <button className="cute-action-btn" onClick={onSaveToMemory} title={t('common.save')}>
             <Save size={16} />
-            <span>Save</span>
+            <span>{t('common.save')}</span>
           </button>
 
-          <button className="cute-action-btn" onClick={onRetakePhotos} title="Take New Photos">
+          <button className="cute-action-btn" onClick={onRetakePhotos} title={t('common.retake')}>
             <Camera size={16} />
-            <span>Retake</span>
+            <span>{t('common.retake')}</span>
           </button>
         </div>
 
@@ -649,13 +651,13 @@ export default function EditorControls({
           {onBackToPoses && (
             <button className="back-step-small-btn" onClick={onBackToPoses}>
               <ArrowLeft size={14} />
-              <span>← Back to Step 3: Pick Poses</span>
+              <span>{t('editor.backToPoses')}</span>
             </button>
           )}
 
           <button className="back-step-small-btn" onClick={onBackToLayoutSelect}>
             <ArrowLeft size={14} />
-            <span>← Back to Step 1: Change Frame</span>
+            <span>{t('editor.backToFrames')}</span>
           </button>
         </div>
       </div>

@@ -2,8 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { BookHeart, Download, Trash2, Video, Image as ImageIcon, X } from 'lucide-react';
 import { downloadDataUrl, downloadVideoBlob } from '../../utils/canvasExport';
 import { playPop } from '../../utils/audio';
+import { useLanguage } from '../../utils/languageContext';
 
-function VideoItem({ item, formatDate, onDeleteVideo }) {
+function VideoItem({ item, formatDate, onDeleteVideo, t }) {
   const videoUrl = useMemo(() => {
     if (!item.videoBlob) return '';
     return URL.createObjectURL(item.videoBlob);
@@ -31,20 +32,20 @@ function VideoItem({ item, formatDate, onDeleteVideo }) {
       </div>
       <div className="video-card-footer">
         <div className="strip-meta">
-          <span className="strip-meta-theme">BTS Moment ({item.duration}s)</span>
+          <span className="strip-meta-theme">{t('gallery.btsMoment', { duration: item.duration })}</span>
           <span className="strip-meta-date">{formatDate(item.timestamp)}</span>
         </div>
         <div className="strip-card-actions">
           <button
             className="icon-action-btn"
-            title="Download Video"
+            title={t('gallery.downloadHighRes')}
             onClick={() => downloadVideoBlob(item.videoBlob, `thorthub-bts-${item.id}.webm`)}
           >
             <Download size={15} />
           </button>
           <button
             className="icon-action-btn delete"
-            title="Delete"
+            title={t('common.delete')}
             onClick={() => onDeleteVideo(item.id)}
           >
             <Trash2 size={15} />
@@ -63,6 +64,7 @@ export default function GalleryModal({
   onDeletePhoto,
   onDeleteVideo
 }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('photos'); // 'photos' | 'videos'
   const [lightboxItem, setLightboxItem] = useState(null);
 
@@ -91,8 +93,8 @@ export default function GalleryModal({
           <div className="modal-title-group">
             <BookHeart className="modal-icon" size={24} />
             <div>
-              <h3>My Memory Book</h3>
-              <p>Your temporary local photobooth album & video clips</p>
+              <h3>{t('gallery.title')}</h3>
+              <p>{t('gallery.subtitle')}</p>
             </div>
           </div>
           <button className="close-circle-btn" onClick={onClose}>
@@ -110,7 +112,7 @@ export default function GalleryModal({
             }}
           >
             <ImageIcon size={16} />
-            <span>Photo Strips ({savedPhotos.length})</span>
+            <span>{t('gallery.photoStrips', { count: savedPhotos.length })}</span>
           </button>
           <button
             className={`modal-tab ${activeTab === 'videos' ? 'active' : ''}`}
@@ -120,7 +122,7 @@ export default function GalleryModal({
             }}
           >
             <Video size={16} />
-            <span>BTS Videos ({savedVideos.length})</span>
+            <span>{t('gallery.btsVideos', { count: savedVideos.length })}</span>
           </button>
         </div>
 
@@ -130,8 +132,8 @@ export default function GalleryModal({
             savedPhotos.length === 0 ? (
               <div className="empty-memory-state">
                 <ImageIcon size={36} className="empty-state-icon" />
-                <h4>No saved photo strips yet</h4>
-                <p>Take some photos and click "Save to Memory Book" in the editor!</p>
+                <h4>{t('gallery.emptyPhotosTitle')}</h4>
+                <p>{t('gallery.emptyPhotosDesc')}</p>
               </div>
             ) : (
               <div className="memory-photo-grid">
@@ -143,7 +145,7 @@ export default function GalleryModal({
                     >
                       <img src={item.dataUrl} alt="Photobooth Strip" className="strip-thumb-img" />
                       <div className="thumb-hover-overlay">
-                        <span>Click to View</span>
+                        <span>{t('gallery.clickToView')}</span>
                       </div>
                     </div>
                     <div className="strip-card-footer">
@@ -154,14 +156,14 @@ export default function GalleryModal({
                       <div className="strip-card-actions">
                         <button
                           className="icon-action-btn"
-                          title="Download Strip"
+                          title={t('gallery.downloadHighRes')}
                           onClick={() => downloadDataUrl(item.dataUrl, `thorthub-${item.id}.png`)}
                         >
                           <Download size={15} />
                         </button>
                         <button
                           className="icon-action-btn delete"
-                          title="Delete"
+                          title={t('common.delete')}
                           onClick={() => onDeletePhoto(item.id)}
                         >
                           <Trash2 size={15} />
@@ -175,8 +177,8 @@ export default function GalleryModal({
           ) : savedVideos.length === 0 ? (
             <div className="empty-memory-state">
               <Video size={36} className="empty-state-icon" />
-              <h4>No behind-the-scenes videos recorded</h4>
-              <p>Keep "BTS Video ON" in the booth to capture live moments while posing!</p>
+              <h4>{t('gallery.emptyVideosTitle')}</h4>
+              <p>{t('gallery.emptyVideosDesc')}</p>
             </div>
           ) : (
             <div className="memory-video-grid">
@@ -186,6 +188,7 @@ export default function GalleryModal({
                   item={v}
                   formatDate={formatDate}
                   onDeleteVideo={onDeleteVideo}
+                  t={t}
                 />
               ))}
             </div>
@@ -211,7 +214,7 @@ export default function GalleryModal({
                     downloadDataUrl(lightboxItem.dataUrl, `thorthub-${lightboxItem.id}.png`)
                   }
                 >
-                  <Download size={16} /> Download High-Res PNG
+                  <Download size={16} /> {t('gallery.downloadHighRes')}
                 </button>
               </div>
             </div>

@@ -1,18 +1,20 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Crop, X, ZoomIn, ZoomOut, RotateCcw, Check, SkipForward } from 'lucide-react';
 import { playPop } from '../../utils/audio';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function PhotoCropModal({
   isOpen,
   photoSrc,
   aspectRatio = 4 / 3,
-  title = 'Crop Photo',
+  title,
   batchProgress = null, // { current: 1, total: 4 }
   onApplyCrop,
   onUseAutoCrop,
   onSkipAll = null,
   onClose
 }) {
+  const { t } = useLanguage();
   const containerRef = useRef(null);
   const [imgMeta, setImgMeta] = useState(null); // { width, height }
   const [boxSize, setBoxSize] = useState({ width: 320, height: 240 });
@@ -188,14 +190,14 @@ export default function PhotoCropModal({
         <div className="photo-crop-header">
           <div className="photo-crop-title-row">
             <Crop size={18} className="photo-crop-icon" />
-            <h3 id="crop-modal-title">{title}</h3>
+            <h3 id="crop-modal-title">{title || t('crop.defaultTitle')}</h3>
             {batchProgress && (
               <span className="photo-crop-batch-pill">
                 {batchProgress.current} / {batchProgress.total}
               </span>
             )}
           </div>
-          <p>Drag to position and use the slider to zoom into your frame slot.</p>
+          <p>{t('crop.subtitle')}</p>
         </div>
 
         {/* Interactive Drag-to-Pan Crop Stage */}
@@ -281,7 +283,7 @@ export default function PhotoCropModal({
               onUseAutoCrop();
             }}
           >
-            <span>Use Auto-Crop</span>
+            <span>{t('crop.useAuto')}</span>
           </button>
 
           <button
@@ -290,7 +292,7 @@ export default function PhotoCropModal({
             onClick={handleConfirmCrop}
           >
             <Check size={16} />
-            <span>{batchProgress && batchProgress.current < batchProgress.total ? 'Apply & Next' : 'Apply Crop'}</span>
+            <span>{batchProgress && batchProgress.current < batchProgress.total ? t('crop.applyNext') : t('crop.apply')}</span>
           </button>
         </div>
 
@@ -304,7 +306,7 @@ export default function PhotoCropModal({
             }}
           >
             <SkipForward size={13} />
-            <span>Auto-Crop Remaining ({batchProgress.total - batchProgress.current + 1})</span>
+            <span>{t('crop.skipRemaining', { count: batchProgress.total - batchProgress.current + 1 })}</span>
           </button>
         )}
       </div>

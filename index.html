@@ -14,13 +14,17 @@
             ? saved
             : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
+          var savedLang = localStorage.getItem('thort-hub-lang');
+          if (savedLang === 'km' || savedLang === 'en') {
+            document.documentElement.setAttribute('lang', savedLang);
+          }
         } catch (e) {}
       })();
     </script>
     <!-- Google Fonts for cute Korean / Japanese photobooth aesthetic -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Gaegu:wght@400;700&family=Outfit:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Gaegu:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Coffee, X, QrCode } from 'lucide-react';
 import { playPop } from '../../utils/audio';
+import { useLanguage } from '../../utils/languageContext';
 
 export default function Footer() {
+  const { t } = useLanguage();
   const [showQrModal, setShowQrModal] = useState(false);
   const [qrLoadError, setQrLoadError] = useState(false);
 
@@ -34,7 +36,7 @@ export default function Footer() {
         <div className="site-footer-inner">
           <div className="footer-credit-group">
             <span className="footer-brand-credit">
-              <strong>Thort Hub</strong> by <strong>Pheanith</strong>
+              <strong>Thort Hub</strong> {t('footer.by')} <strong>Pheanith</strong>
             </span>
           </div>
 
@@ -44,7 +46,7 @@ export default function Footer() {
             onClick={handleOpenModal}
           >
             <Coffee size={15} />
-            <span>Buy me a coffee</span>
+            <span>{t('footer.coffee')}</span>
           </button>
         </div>
       </footer>
@@ -74,8 +76,8 @@ export default function Footer() {
               <div className="coffee-qr-icon-badge">
                 <Coffee size={20} />
               </div>
-              <h3 id="coffee-qr-title">Buy Pheanith a coffee</h3>
-              <p>Scan with ABA Mobile or any KHQR app to support Thort Hub</p>
+              <h3 id="coffee-qr-title">{t('coffee.title')}</h3>
+              <p>{t('coffee.subtitle')}</p>
             </div>
 
             <div className="coffee-qr-frame">
@@ -89,14 +91,14 @@ export default function Footer() {
               ) : (
                 <div className="coffee-qr-placeholder">
                   <QrCode size={42} strokeWidth={1.5} />
-                  <span>ABA QR not found yet</span>
+                  <span>{t('coffee.notFound')}</span>
                   <small>Save your QR image as <code>public/aba-qr.png</code></small>
                 </div>
               )}
             </div>
 
             <p className="coffee-qr-footnote">
-              Thanks for using Thort Hub — every coffee keeps it free!
+              {t('coffee.footnote')}
             </p>
           </div>
         </div>
