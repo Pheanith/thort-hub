@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   Volume2,
   VolumeX,
+  Sun,
+  Moon,
   X,
   ChevronDown
 } from 'lucide-react';
@@ -17,7 +19,9 @@ export default function Navbar({
   setActiveTab,
   savedCount,
   isSoundMuted = false,
-  onToggleSound
+  onToggleSound,
+  theme = 'light',
+  onToggleTheme
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef(null);
@@ -111,6 +115,18 @@ export default function Navbar({
             {isSoundMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
           </button>
         )}
+
+        {onToggleTheme && (
+          <button
+            type="button"
+            className={`theme-toggle-btn ${theme === 'dark' ? 'is-dark' : ''}`}
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+        )}
       </nav>
 
       {/* Mobile & Tablet Compact Actions (<= 920px) */}
@@ -123,6 +139,18 @@ export default function Navbar({
             aria-label={isSoundMuted ? 'Unmute sound effects' : 'Mute sound effects'}
           >
             {isSoundMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          </button>
+        )}
+
+        {onToggleTheme && (
+          <button
+            type="button"
+            className={`theme-toggle-btn ${theme === 'dark' ? 'is-dark' : ''}`}
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
         )}
 

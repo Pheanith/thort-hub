@@ -40,6 +40,29 @@ export default function App() {
   // Sound effects state
   const [isSoundMuted, setIsSoundMuted] = useState(!isSoundEnabled());
 
+  // Color theme state ('light' | 'dark')
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('thort-hub-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('thort-hub-theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
   // Selection
   const [currentLayout, setCurrentLayout] = useState(LAYOUTS[0]);
   const [isTwin, setIsTwin] = useState(false);
@@ -114,6 +137,15 @@ export default function App() {
     } else {
       showToast('Sound effects muted');
     }
+  };
+
+  const handleToggleTheme = () => {
+    playPop();
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      showToast(next === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+      return next;
+    });
   };
 
   const handleUndoDoodle = () => {
@@ -528,6 +560,8 @@ export default function App() {
         savedCount={savedPhotos.length + savedVideos.length}
         isSoundMuted={isSoundMuted}
         onToggleSound={handleToggleSound}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* Main Content Area */}

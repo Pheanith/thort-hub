@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Thort Hub ✨ Cute Photo & Video Booth (Life4Cuts)</title>
     <meta name="description" content="Thort Hub - Adorable Korean-style photobooth with Life4Cuts strips, custom frames, cute filters, and BTS video capture." />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('thort-hub-theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
     <!-- Google Fonts for cute Korean / Japanese photobooth aesthetic -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
