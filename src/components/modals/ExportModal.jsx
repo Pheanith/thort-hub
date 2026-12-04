@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Share2, X, Check } from 'lucide-react';
+import { Download, Share2, X, Check, RotateCcw } from 'lucide-react';
 import {
   downloadDataUrl,
   canShareImageFiles,
@@ -8,7 +8,7 @@ import {
 import { playPop } from '../../utils/audio';
 import { useLanguage } from '../../utils/languageContext';
 
-export default function ExportModal({ exportData, onClose }) {
+export default function ExportModal({ exportData, onClose, onFinishAndReset }) {
   const { t } = useLanguage();
   const [statusMsg, setStatusMsg] = useState('');
   const supportsShare = canShareImageFiles();
@@ -97,6 +97,17 @@ export default function ExportModal({ exportData, onClose }) {
             <Download size={17} />
             <span>{t('export.downloadPng')}</span>
           </button>
+
+          {onFinishAndReset && (
+            <button
+              type="button"
+              className="export-ready-btn finish-reset"
+              onClick={onFinishAndReset}
+            >
+              <RotateCcw size={16} />
+              <span>{t('export.finishStartOver')}</span>
+            </button>
+          )}
         </div>
 
         {statusMsg && (

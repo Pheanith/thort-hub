@@ -553,6 +553,26 @@ export default function App() {
     showToast(t('toast.videoDeleted'));
   };
 
+  const handleFinishAndReset = () => {
+    playPop();
+    setAllCapturedPhotos([]);
+    setOriginalCapturedPhotos([]);
+    setSelectedIndices([]);
+    setRecordedVideo(null);
+    setCropSession(null);
+    setCurrentFilter(FILTERS[0]);
+    setPhotoOffsets([50, 50, 50, 50, 50, 50]);
+    setTargetedSlot(0);
+    setStickers([]);
+    setIsDoodleActive(false);
+    if (doodleRef.current) {
+      doodleRef.current.clearCanvas();
+    }
+    setExportModalData(null);
+    setActiveTab('layout');
+    showToast(t('toast.sessionCleared'));
+  };
+
   return (
     <div className="app-container">
       {/* Toast Notification */}
@@ -722,10 +742,7 @@ export default function App() {
                 playPop();
                 setActiveTab('poses');
               }}
-              onBackToLayoutSelect={() => {
-                playPop();
-                setActiveTab('layout');
-              }}
+              onFinishAndReset={handleFinishAndReset}
               isExporting={isExporting}
               photoOffsets={photoOffsets}
               onUpdatePhotoOffset={handleUpdatePhotoOffset}
@@ -750,6 +767,7 @@ export default function App() {
         <ExportModal
           exportData={exportModalData}
           onClose={() => setExportModalData(null)}
+          onFinishAndReset={handleFinishAndReset}
         />
 
         {/* Optional Manual Photo Cropper Modal */}

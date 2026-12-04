@@ -28,6 +28,7 @@ export const TRANSLATIONS = {
     'toast.saveFailed': 'Failed to save.',
     'toast.photoDeleted': 'Photo deleted from Memory Book',
     'toast.videoDeleted': 'Video deleted from Memory Book',
+    'toast.sessionCleared': 'Session finished — photos cleared!',
 
     // Navbar
     'nav.step1': '1. Format',
@@ -164,6 +165,7 @@ export const TRANSLATIONS = {
     'editor.downloadBts': 'Download BTS Video',
     'editor.backToPoses': '← Back to Step 3: Pick Poses',
     'editor.backToFrames': '← Back to Step 1: Change Frame',
+    'editor.finishStartOver': 'Finish & Start New (Clear Photos)',
 
     // Gallery / Memory Book Modal
     'gallery.title': 'My Memory Book',
@@ -185,6 +187,7 @@ export const TRANSLATIONS = {
     'export.downloadPng': 'Download PNG',
     'export.shared': 'Saved / Shared!',
     'export.started': 'Download started',
+    'export.finishStartOver': 'Finish & Start New (Clear Photos)',
 
     // Photo Crop Modal
     'crop.defaultTitle': 'Crop Photo',
@@ -225,6 +228,7 @@ export const TRANSLATIONS = {
     'toast.saveFailed': 'រក្សាទុកមិនបានសម្រេច។',
     'toast.photoDeleted': 'បានលុបរូបភាពពីសៀវភៅអនុស្សាវរីយ៍',
     'toast.videoDeleted': 'បានលុបវីដេអូពីសៀវភៅអនុស្សាវរីយ៍',
+    'toast.sessionCleared': 'បានបញ្ចប់ — សម្អាតរូបភាពរួចរាល់!',
 
     // Navbar
     'nav.step1': '១. ទម្រង់',
@@ -361,6 +365,7 @@ export const TRANSLATIONS = {
     'editor.downloadBts': 'ទាញយកវីដេអូ BTS',
     'editor.backToPoses': '← ត្រឡប់ទៅជំហានទី ៣៖ រើសប៉ុស្តិ៍',
     'editor.backToFrames': '← ត្រឡប់ទៅជំហានទី ១៖ ប្តូរស៊ុម',
+    'editor.finishStartOver': 'បញ្ចប់ និងចាប់ផ្តើមថ្មី (សម្អាតរូប)',
 
     // Gallery / Memory Book Modal
     'gallery.title': 'សៀវភៅអនុស្សាវរីយ៍របស់ខ្ញុំ',
@@ -382,6 +387,7 @@ export const TRANSLATIONS = {
     'export.downloadPng': 'ទាញយក PNG',
     'export.shared': 'បានរក្សាទុក / ចែករំលែក!',
     'export.started': 'កំពុងចាប់ផ្តើមទាញយក',
+    'export.finishStartOver': 'បញ្ចប់ និងចាប់ផ្តើមថ្មី (សម្អាតរូប)',
 
     // Photo Crop Modal
     'crop.defaultTitle': 'កាត់រូបភាព',

@@ -54,7 +54,7 @@ export default function EditorControls({
   onSaveToMemory,
   onRetakePhotos,
   onBackToPoses,
-  onBackToLayoutSelect,
+  onFinishAndReset,
   isExporting,
   photoOffsets = [],
   onUpdatePhotoOffset,
@@ -655,10 +655,16 @@ export default function EditorControls({
             </button>
           )}
 
-          <button className="back-step-small-btn" onClick={onBackToLayoutSelect}>
-            <ArrowLeft size={14} />
-            <span>{t('editor.backToFrames')}</span>
-          </button>
+          {onFinishAndReset && (
+            <button
+              type="button"
+              className="finish-session-btn"
+              onClick={onFinishAndReset}
+            >
+              <RotateCcw size={14} />
+              <span>{t('editor.finishStartOver')}</span>
+            </button>
+          )}
         </div>
       </div>
     </aside>
