@@ -210,6 +210,27 @@ export const THEMES = [
     isMusicDayFrame: true,
     overlaySvg: '/frames/music_day_overlay.svg',
     bgSvg: '/frames/music_day_bg.svg'
+  },
+  {
+    id: 'pink-blue-friendship-theme',
+    category: 'friendship',
+    name: 'Pink & Blue',
+    animeTitle: 'FRIENDSHIP',
+    characterName: 'Pink & Blue',
+    tagline: 'Playful pink & blue friendship strip • 3 photos',
+    bg: '#ffc5de',
+    cardBg: '#ffffff',
+    textColor: '#324995',
+    accentColor: '#d84283',
+    borderColor: '#324995',
+    stripBorder: '#324995',
+    description: 'Playful pink & blue friendship bookmark strip with 3 photo slots',
+    headerText: 'FRIENDSHIP',
+    headerSub: 'PLAYFUL EDITION • 2026',
+    footerText: 'Stories Worth Keeping ★ 2026',
+    isPinkBlueFriendshipFrame: true,
+    overlaySvg: '/frames/pink_blue_friendship_overlay.svg',
+    bgSvg: '/frames/pink_blue_friendship_bg.svg'
   }
 ];
 
@@ -291,6 +312,14 @@ export const LAYOUTS = [
     name: 'Music Day',
     description: 'Playful yellow & orange music bookmark (4 photos)',
     slots: 4,
+    aspectRatio: '1:3',
+    isTwinAvailable: false,
+  },
+  {
+    id: 'pink-blue-friendship',
+    name: 'Pink & Blue',
+    description: 'Playful pink & blue friendship bookmark (3 photos)',
+    slots: 3,
     aspectRatio: '1:3',
     isTwinAvailable: false,
   }

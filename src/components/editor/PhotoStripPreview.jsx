@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { X, RotateCw, Camera } from 'lucide-react';
 import DoodleCanvas from './DoodleCanvas';
-import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, RECEIPT_SLOTS, DENIM_FRIENDS_SLOTS, MUSIC_DAY_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../../utils/canvasExport';
+import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, RECEIPT_SLOTS, DENIM_FRIENDS_SLOTS, MUSIC_DAY_SLOTS, PINK_BLUE_FRIENDSHIP_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../../utils/canvasExport';
 import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
 import { getThemeAssetUrls, areUrlsLoaded, preloadFrame } from '../../utils/framePreloader';
 
@@ -184,6 +184,7 @@ export default function PhotoStripPreview({
   const isReceipt = layout.id === 'receipt-strip' || theme.isReceiptFrame;
   const isDenimFriends = layout.id === 'denim-friends' || theme.isDenimFriendsFrame;
   const isMusicDay = layout.id === 'music-day' || theme.isMusicDayFrame;
+  const isPinkBlueFriendship = layout.id === 'pink-blue-friendship' || theme.isPinkBlueFriendshipFrame;
   const isGrungeChaos = layout.id === 'grunge-chaos' || theme.isGrungeChaosFrame;
   const isPlayfulBrown = layout.id === 'playful-brown' || theme.isPlayfulBrownFrame;
   const isPrettyMoments = layout.id === 'pretty-moments' || theme.isPrettyMomentsFrame;
@@ -622,6 +623,153 @@ export default function PhotoStripPreview({
               fontSize: '13px',
               fontWeight: 700,
               color: '#141414',
+              pointerEvents: 'none',
+              zIndex: 4,
+              letterSpacing: '0.08em'
+            }}
+          >
+            {formatBottomStationText(caption, dateText)}
+          </div>
+        </div>
+      );
+    }
+
+    if (isPinkBlueFriendship) {
+      return (
+        <div
+          key={key}
+          className="photobooth-strip-column layout-pink-blue-friendship pink-blue-friendship-strip-column"
+          style={{
+            width: `${baseWidth}px`,
+            height: `${baseHeight}px`,
+            position: 'relative',
+            overflow: 'hidden',
+            backgroundColor: '#ffc5de'
+          }}
+        >
+          {/* Layer 1: Playful pink & blue background */}
+          <img
+            src="/frames/pink_blue_friendship_bg.svg"
+            alt="Pink & Blue Friendship Background"
+            className="pink-blue-friendship-bg-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}
+          />
+
+          {/* Layer 2: Interactive 3 Photo Slots */}
+          <div
+            className="pink-blue-friendship-slots-layer"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 2
+            }}
+          >
+            {PINK_BLUE_FRIENDSHIP_SLOTS.map((slot, i) => {
+              const photoSrc = photos && photos[i];
+              const isTarget = activeSlotIndex === i;
+
+              return (
+                <div
+                  key={i}
+                  className={`strip-photo-card pink-blue-friendship-card-slot ${isTarget ? 'is-target-slot-highlight' : ''}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${slot.x}px`,
+                    top: `${slot.y}px`,
+                    width: `${slot.w}px`,
+                    height: `${slot.h}px`,
+                    borderColor: isTarget ? '#0ea5e9' : 'transparent',
+                    borderWidth: '2px',
+                    borderStyle: 'solid',
+                    backgroundColor: '#ffffff',
+                    cursor: onSlotClick ? 'pointer' : 'default',
+                    overflow: 'hidden'
+                  }}
+                  onClick={onSlotClick ? () => onSlotClick(i) : undefined}
+                  title={onSlotClick ? `Slot ${i + 1} (Click to target for replacement)` : undefined}
+                >
+                  {photoSrc ? (
+                    <img
+                      src={photoSrc}
+                      alt={`Photobooth shot ${i + 1}`}
+                      className="photo-img"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        filter: activeFilter?.cssFilter || 'none',
+                        objectPosition: `center ${photoOffsets[i] !== undefined ? photoOffsets[i] : 50}%`
+                      }}
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="empty-photo-placeholder pink-blue-friendship-empty-placeholder">
+                      <span className="slot-corner-mark top-left">⌜</span>
+                      <span className="slot-corner-mark top-right">⌝</span>
+                      <span className="slot-corner-mark bottom-left">⌞</span>
+                      <span className="slot-corner-mark bottom-right">⌟</span>
+                      <div className="empty-camera-circle" style={{ width: '44px', height: '44px' }}>
+                        <Camera className="empty-slot-camera-icon" size={24} strokeWidth={1.5} />
+                      </div>
+                      <span className="empty-slot-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                        Pose {i + 1}
+                      </span>
+                    </div>
+                  )}
+
+                  {onSlotClick && (
+                    <div className={`mock-slot-num-badge ${isTarget ? 'target-glow' : ''}`}>
+                      <span>Slot {i + 1}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 3: Playful Pink & Blue stickers & doodles overlay */}
+          <img
+            src="/frames/pink_blue_friendship_overlay.svg"
+            alt="Pink & Blue Friendship Overlay"
+            className="pink-blue-friendship-overlay-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 3
+            }}
+          />
+
+          {/* Layer 4: Fixed Station Branding & Date */}
+          <div
+            className="pink-blue-friendship-user-caption"
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              left: 0,
+              width: '100%',
+              textAlign: 'center',
+              fontFamily: '"Fredoka", sans-serif',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#ffffff',
+              textShadow: '0 1px 4px rgba(17, 41, 80, 0.65)',
               pointerEvents: 'none',
               zIndex: 4,
               letterSpacing: '0.08em'
