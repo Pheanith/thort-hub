@@ -6492,6 +6492,109 @@ input, select {
   border-color: #ffffff;
 }
 
+/* Step 3 Shot Card Full-Size Preview Button */
+.shot-preview-btn {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-family: var(--font-cute);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+}
+
+.shot-preview-btn:hover {
+  background: var(--color-blue-accent);
+  border-color: #ffffff;
+}
+
+.side-preview-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.side-preview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.side-preview-fullsize-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.shot-fullsize-dialog {
+  max-width: 720px;
+}
+
+.shot-fullsize-viewer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 280px;
+  max-height: 68dvh;
+  background: rgba(15, 23, 42, 0.06);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  overflow: hidden;
+}
+
+.shot-fullsize-img {
+  max-width: 100%;
+  max-height: calc(68dvh - 24px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.shot-fullsize-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.shot-fullsize-nav-btn:hover {
+  background: var(--color-blue-accent);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.shot-fullsize-nav-btn.prev {
+  left: 12px;
+}
+
+.shot-fullsize-nav-btn.next {
+  right: 12px;
+}
+
 /* Interactive Photo Crop Modal */
 .photo-crop-modal {
   position: relative;

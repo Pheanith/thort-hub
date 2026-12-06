@@ -6,7 +6,12 @@ import {
   Image as ImageIcon,
   RefreshCw,
   Palette,
-  Crop
+  Crop,
+  Maximize2,
+  Eye,
+  X,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { playPop } from '../../utils/audio';
 import { LAYOUTS } from '../../data/themes';
@@ -36,6 +41,8 @@ export default function StepPosePicker({
 }) {
   const { t } = useLanguage();
   const [targetedSlot, setTargetedSlot] = useState(0);
+  const [previewPhotoIndex, setPreviewPhotoIndex] = useState(null);
+  const [showFullPageStrip, setShowFullPageStrip] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(
     typeof window !== 'undefined' ? window.innerHeight : 800
   );
@@ -45,6 +52,24 @@ export default function StepPosePicker({
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    if (previewPhotoIndex === null && !showFullPageStrip) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setPreviewPhotoIndex(null);
+        setShowFullPageStrip(false);
+      } else if (previewPhotoIndex !== null && allCapturedPhotos.length > 1) {
+        if (e.key === 'ArrowRight') {
+          setPreviewPhotoIndex((prev) => (prev + 1) % allCapturedPhotos.length);
+        } else if (e.key === 'ArrowLeft') {
+          setPreviewPhotoIndex((prev) => (prev - 1 + allCapturedPhotos.length) % allCapturedPhotos.length);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [previewPhotoIndex, showFullPageStrip, allCapturedPhotos.length]);
 
   const responsiveCurationHeight = Math.max(460, Math.min(640, viewportHeight - 280));
 
@@ -224,6 +249,20 @@ export default function StepPosePicker({
                       />
                       <span className="shot-number-tag">{t('step3.shotNum', { num: idx + 1 })}</span>
 
+                      <button
+                        type="button"
+                        className="shot-preview-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playPop();
+                          setPreviewPhotoIndex(idx);
+                        }}
+                        title="Preview full size"
+                      >
+                        <Eye size={12} />
+                        <span>Preview</span>
+                      </button>
+
                       {onCropPhoto && (
                         <button
                           type="button"
@@ -284,7 +323,20 @@ export default function StepPosePicker({
                 {t('step3.targetingSlot', { slot: targetedSlot + 1, total: currentLayout.slots })}
               </span>
             </div>
-            <span className="side-theme-pill">{currentLayout.name}</span>
+            <div className="side-preview-header-right">
+              <span className="side-theme-pill">{currentLayout.name}</span>
+              <button
+                type="button"
+                className="full-page-preview-toggle-btn"
+                onClick={() => {
+                  playPop();
+                  setShowFullPageStrip(true);
+                }}
+                title="Preview full strip"
+              >
+                <Maximize2 size={14} />
+              </button>
+            </div>
           </div>
 
           <div className="photo-curation-stage-wrapper">
@@ -312,9 +364,166 @@ export default function StepPosePicker({
               <Sparkles size={18} />
               <span>Next: Decorate & Export Strip (Step 4) →</span>
             </button>
+            <button
+              type="button"
+              className="secondary-upload-btn-card side-preview-fullsize-btn"
+              onClick={() => {
+                playPop();
+                setShowFullPageStrip(true);
+              }}
+            >
+              <Maximize2 size={16} />
+              <span>Preview Strip Full Size</span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Individual Shot Full-Size Preview Modal */}
+      {previewPhotoIndex !== null && allCapturedPhotos[previewPhotoIndex] && (
+        <div
+          className="full-page-preview-backdrop"
+          onClick={() => setPreviewPhotoIndex(null)}
+        >
+          <div
+            className="full-page-preview-dialog shot-fullsize-dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="full-page-header">
+              <div className="full-page-title-box">
+                <span className="full-page-badge">
+                  SHOT #{previewPhotoIndex + 1} OF {allCapturedPhotos.length}
+                </span>
+                <h3>Full Size Photo Preview</h3>
+                <span className="full-page-scale-tag">
+                  {selectedIndices.indexOf(previewPhotoIndex) !== -1
+                    ? `Currently assigned to Slot ${selectedIndices.indexOf(previewPhotoIndex) + 1}`
+                    : `Click below to place in Slot ${targetedSlot + 1}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="full-page-close-btn"
+                onClick={() => setPreviewPhotoIndex(null)}
+                title="Close Preview (Esc)"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="shot-fullsize-viewer">
+              {allCapturedPhotos.length > 1 && (
+                <button
+                  type="button"
+                  className="shot-fullsize-nav-btn prev"
+                  onClick={() =>
+                    setPreviewPhotoIndex(
+                      (prev) => (prev - 1 + allCapturedPhotos.length) % allCapturedPhotos.length
+                    )
+                  }
+                  title="Previous Shot (←)"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+              )}
+
+              <img
+                src={allCapturedPhotos[previewPhotoIndex]}
+                alt={`Full size shot ${previewPhotoIndex + 1}`}
+                className="shot-fullsize-img"
+                style={{ filter: currentFilter?.cssFilter || 'none' }}
+              />
+
+              {allCapturedPhotos.length > 1 && (
+                <button
+                  type="button"
+                  className="shot-fullsize-nav-btn next"
+                  onClick={() =>
+                    setPreviewPhotoIndex((prev) => (prev + 1) % allCapturedPhotos.length)
+                  }
+                  title="Next Shot (→)"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              )}
+            </div>
+
+            <div className="full-page-action-footer">
+              <button
+                type="button"
+                className="full-page-action-btn primary"
+                onClick={() => {
+                  onToggleSelectPhoto(previewPhotoIndex, targetedSlot);
+                  setTargetedSlot((prev) => (prev + 1) % currentLayout.slots);
+                  setPreviewPhotoIndex(null);
+                }}
+              >
+                <CheckCircle2 size={18} />
+                <span>{t('step3.placeInSlot', { slot: targetedSlot + 1 })}</span>
+              </button>
+              {onCropPhoto && (
+                <button
+                  type="button"
+                  className="full-page-action-btn secondary"
+                  onClick={() => {
+                    const idx = previewPhotoIndex;
+                    setPreviewPhotoIndex(null);
+                    onCropPhoto(idx);
+                  }}
+                >
+                  <Crop size={18} />
+                  <span>{t('common.crop')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Page Strip Preview Modal */}
+      {showFullPageStrip && (
+        <div
+          className="full-page-preview-backdrop"
+          onClick={() => setShowFullPageStrip(false)}
+        >
+          <div
+            className="full-page-preview-dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="full-page-header">
+              <div className="full-page-title-box">
+                <span className="full-page-badge">
+                  {currentLayout.name.toUpperCase()} • {currentLayout.slots} POSES
+                </span>
+                <h3>{currentTheme.name} Strip Preview</h3>
+              </div>
+              <button
+                type="button"
+                className="full-page-close-btn"
+                onClick={() => setShowFullPageStrip(false)}
+                title="Close Preview (Esc)"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="full-page-preview-canvas-wrap">
+              <PhotoStripPreview
+                photos={displayPhotos}
+                theme={currentTheme}
+                layout={currentLayout}
+                isTwin={isTwin}
+                activeFilter={currentFilter}
+                caption={caption}
+                dateText={dateText}
+                photoOffsets={photoOffsets}
+                maxHeight={700}
+                maxWidth={560}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
