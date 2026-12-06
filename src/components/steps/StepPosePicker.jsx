@@ -5,7 +5,6 @@ import {
   Shuffle,
   Image as ImageIcon,
   RefreshCw,
-  Palette,
   Crop,
   Maximize2,
   Eye,
@@ -302,11 +301,6 @@ export default function StepPosePicker({
             <button className="secondary-curation-btn" onClick={onRetakePhotos}>
               <RefreshCw size={16} />
               <span>{t('step3.retakeBooth')}</span>
-            </button>
-
-            <button className="primary-curation-proceed-btn" onClick={onProceedToEditor}>
-              <Palette size={18} />
-              <span>{t('step3.nextDecorate')}</span>
             </button>
           </div>
         </div>

@@ -117,14 +117,14 @@ export default function EditorControls({
           {hasFilterApplied && <span className="active-dot-pip" />}
         </button>
         <button
-          className={`control-tab-btn ${activeTab === 'crop' ? 'active' : ''}`}
+          className={`control-tab-btn ${activeTab === 'photos' ? 'active' : ''}`}
           onClick={() => {
             playPop();
-            setActiveTab('crop');
+            setActiveTab('photos');
           }}
         >
           <Crop size={16} />
-          <span>{t('editor.crop')}</span>
+          <span>{t('editor.swapShots')}</span>
         </button>
         <button
           className={`control-tab-btn ${activeTab === 'stickers' ? 'active' : ''}`}
@@ -145,16 +145,6 @@ export default function EditorControls({
         >
           <PenTool size={16} />
           <span>{t('editor.doodle')}</span>
-        </button>
-        <button
-          className={`control-tab-btn ${activeTab === 'photos' ? 'active' : ''}`}
-          onClick={() => {
-            playPop();
-            setActiveTab('photos');
-          }}
-        >
-          <Camera size={16} />
-          <span>{t('editor.swapShots')}</span>
         </button>
       </div>
 
@@ -212,18 +202,18 @@ export default function EditorControls({
           </div>
         )}
 
-        {/* ================= 2. CROP & FRAMING TAB ================= */}
-        {activeTab === 'crop' && (
-          <div className="tool-section editor-crop-section">
+        {/* ================= 2. PHOTOS, CROP & FRAMING TAB ================= */}
+        {activeTab === 'photos' && (
+          <div className="tool-section editor-photos-section">
             <div className="section-header-row">
-              <h4>{t('editor.cropFrameTitle')}</h4>
+              <h4>{t('editor.swapTitle', { selected: selectedIndices?.length || 0, total: currentLayout.slots })}</h4>
               <span className="crop-default-badge">{t('editor.autoCropBadge')}</span>
             </div>
             <p className="tool-hint-text">
-              {t('editor.cropHint')}
+              {t('editor.swapHint', { count: allCapturedPhotos.length })}
             </p>
 
-            {/* Slot Selector Row */}
+            {/* Target Slot Pills Row */}
             <div className="editor-slots-row">
               {Array.from({ length: currentLayout.slots }).map((_, slotIdx) => {
                 const photoIdx = selectedIndices && selectedIndices[slotIdx];
@@ -286,7 +276,7 @@ export default function EditorControls({
               );
             })()}
 
-            {/* Quick Vertical Framing Slider */}
+            {/* Vertical Framing Slider */}
             <div className="slot-framing-adjust-box editor-framing-box">
               <div className="framing-header">
                 <span className="framing-label">
@@ -324,6 +314,47 @@ export default function EditorControls({
                 onChange={(e) => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, Number(e.target.value))}
                 className="cute-range-slider framing-slider"
               />
+            </div>
+
+            {/* Captured Photos Grid */}
+            <div className="editor-poses-grid">
+              {allCapturedPhotos && allCapturedPhotos.map((photoSrc, idx) => {
+                const slotIndex = selectedIndices ? selectedIndices.indexOf(idx) : -1;
+                const isSelected = slotIndex !== -1;
+
+                return (
+                  <div
+                    key={idx}
+                    className={`editor-pose-item ${isSelected ? 'selected' : ''}`}
+                    onClick={() => {
+                      if (onToggleSelectPhoto) {
+                        onToggleSelectPhoto(idx, targetedSlot);
+                        setTargetedSlot((prev) => (prev + 1) % currentLayout.slots);
+                      }
+                    }}
+                  >
+                    <img src={photoSrc} alt={`Shot ${idx + 1}`} />
+                    <span className="editor-pose-num">{t('step3.poseNum', { num: idx + 1 })}</span>
+                    {isSelected ? (
+                      <span className="editor-pose-slot-tag">{t('common.slot', { slot: slotIndex + 1 })}</span>
+                    ) : (
+                      <span className="editor-pose-add-tag">{t('editor.putInSlot', { slot: targetedSlot + 1 })}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Quick Selection Actions */}
+            <div className="editor-poses-actions">
+              <button className="editor-pose-action-btn" onClick={onAutoSelectBest}>
+                <Sparkles size={14} />
+                <span>{t('editor.autoPickTop', { count: currentLayout.slots })}</span>
+              </button>
+              <button className="editor-pose-action-btn" onClick={onShuffleSelection}>
+                <Shuffle size={14} />
+                <span>{t('editor.shufflePoses')}</span>
+              </button>
             </div>
           </div>
         )}
@@ -445,132 +476,7 @@ export default function EditorControls({
           </div>
         )}
 
-        {/* ================= 4. POSES TAB ================= */}
-        {activeTab === 'photos' && (
-          <div className="tool-section editor-photos-section">
-            <div className="section-header-row">
-              <h4>{t('editor.swapTitle', { selected: selectedIndices?.length || 0, total: currentLayout.slots })}</h4>
-            </div>
-            <p className="tool-hint-text">
-              {t('editor.swapHint', { count: allCapturedPhotos.length })}
-            </p>
 
-            {/* Target Slot Pills Row */}
-            <div className="editor-slots-row">
-              {Array.from({ length: currentLayout.slots }).map((_, slotIdx) => {
-                const photoIdx = selectedIndices && selectedIndices[slotIdx];
-                const hasPhoto = photoIdx !== undefined && allCapturedPhotos && allCapturedPhotos[photoIdx];
-                const isTarget = targetedSlot === slotIdx;
-
-                return (
-                  <div
-                    key={slotIdx}
-                    className={`editor-slot-pill ${isTarget ? 'active-target' : ''}`}
-                    onClick={() => {
-                      playPop();
-                      setTargetedSlot(slotIdx);
-                    }}
-                  >
-                    <div className="editor-slot-thumb">
-                      {hasPhoto ? (
-                        <img src={allCapturedPhotos[photoIdx]} alt={`Slot ${slotIdx + 1}`} />
-                      ) : (
-                        <span>{slotIdx + 1}</span>
-                      )}
-                    </div>
-                    <span className="editor-slot-label">{t('common.slot', { slot: slotIdx + 1 })}</span>
-                    {isTarget && <span className="slot-target-pip" />}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Vertical Framing Slider */}
-            <div className="slot-framing-adjust-box editor-framing-box">
-              <div className="framing-header">
-                <span className="framing-label">
-                  {t('editor.quickVerticalShift', { slot: targetedSlot + 1 })}
-                </span>
-                <div className="quick-crop-presets">
-                  <button
-                    type="button"
-                    className="crop-preset-btn"
-                    onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 20)}
-                  >
-                    {t('common.top')}
-                  </button>
-                  <button
-                    type="button"
-                    className="crop-preset-btn"
-                    onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 50)}
-                  >
-                    {t('common.center')}
-                  </button>
-                  <button
-                    type="button"
-                    className="crop-preset-btn"
-                    onClick={() => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, 80)}
-                  >
-                    {t('common.bottom')}
-                  </button>
-                </div>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={photoOffsets[targetedSlot] !== undefined ? photoOffsets[targetedSlot] : 50}
-                onChange={(e) => onUpdatePhotoOffset && onUpdatePhotoOffset(targetedSlot, Number(e.target.value))}
-                className="cute-range-slider framing-slider"
-              />
-            </div>
-
-            {/* 8-Photo Grid */}
-            <div className="editor-poses-grid">
-              {allCapturedPhotos && allCapturedPhotos.map((photoSrc, idx) => {
-                const slotIndex = selectedIndices ? selectedIndices.indexOf(idx) : -1;
-                const isSelected = slotIndex !== -1;
-
-                return (
-                  <div
-                    key={idx}
-                    className={`editor-pose-item ${isSelected ? 'selected' : ''}`}
-                    onClick={() => {
-                      if (onToggleSelectPhoto) {
-                        onToggleSelectPhoto(idx, targetedSlot);
-                        setTargetedSlot((prev) => (prev + 1) % currentLayout.slots);
-                      }
-                    }}
-                  >
-                    <img src={photoSrc} alt={`Shot ${idx + 1}`} />
-                    <span className="editor-pose-num">{t('step3.poseNum', { num: idx + 1 })}</span>
-                    {isSelected ? (
-                      <span className="editor-pose-slot-tag">{t('common.slot', { slot: slotIndex + 1 })}</span>
-                    ) : (
-                      <span className="editor-pose-add-tag">{t('editor.putInSlot', { slot: targetedSlot + 1 })}</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Actions for Poses */}
-            <div className="editor-poses-actions">
-              <button className="editor-pose-action-btn" onClick={onAutoSelectBest}>
-                <Sparkles size={14} />
-                <span>{t('editor.autoPickTop', { count: currentLayout.slots })}</span>
-              </button>
-              <button className="editor-pose-action-btn" onClick={onShuffleSelection}>
-                <Shuffle size={14} />
-                <span>{t('editor.shufflePoses')}</span>
-              </button>
-              <button className="editor-pose-action-btn" onClick={onRetakePhotos}>
-                <Camera size={14} />
-                <span>{t('editor.retakeInBooth')}</span>
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* ================= FRAMES TAB ================= */}
         {activeTab === 'frames' && (

@@ -2944,7 +2944,11 @@ input, select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  max-height: 850px;
+  position: sticky;
+  top: 84px;
+  height: calc(100dvh - 140px);
+  max-height: 760px;
+  min-height: 460px;
 }
 
 .editor-sidebar-step-header {
@@ -2975,7 +2979,7 @@ input, select {
 
 .editor-tab-nav {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: #f0f9ff;
   border-bottom: 2px solid var(--border-subtle);
   padding: 6px;
@@ -3015,6 +3019,7 @@ input, select {
   padding: 18px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -4885,12 +4890,16 @@ input, select {
   }
 
   .editor-controls-sidebar {
+    position: static;
+    height: auto;
     max-height: none;
+    min-height: 0;
     width: 100%;
   }
 
   .editor-panel-scroll-area {
-    max-height: 520px;
+    max-height: none;
+    overflow-y: visible;
   }
 }
 
@@ -5114,7 +5123,7 @@ input, select {
 
   .editor-panel-scroll-area {
     padding: 14px 12px;
-    max-height: 440px;
+    max-height: none;
   }
 
   /* Memory Book Modal */
