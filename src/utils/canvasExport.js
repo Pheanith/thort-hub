@@ -208,8 +208,34 @@ export async function renderStripToCanvas({
     ctx.save();
     ctx.translate(xOffset, 0);
 
+    const specializedLayoutIds = new Set([
+      'vintage-newspaper',
+      'scrapbook-story',
+      'bookmark-modern',
+      'maroon-polaroid',
+      'receipt-strip',
+      'denim-friends',
+      'music-day',
+      'pink-blue-friendship',
+      'grunge-chaos',
+      'playful-brown',
+      'pretty-moments'
+    ]);
+    const hasSpecializedLayout = specializedLayoutIds.has(layout?.id);
+    const isNewspaper = layout?.id === 'vintage-newspaper' || (!hasSpecializedLayout && !!theme?.isNewspaperFrame);
+    const isScrapbook = layout?.id === 'scrapbook-story' || (!hasSpecializedLayout && !!theme?.isScrapbookFrame);
+    const isBookmark = layout?.id === 'bookmark-modern' || (!hasSpecializedLayout && !!theme?.isBookmarkFrame);
+    const isMusicDay = layout?.id === 'music-day' || (!hasSpecializedLayout && !!theme?.isMusicDayFrame);
+    const isPinkBlueFriendship = layout?.id === 'pink-blue-friendship' || (!hasSpecializedLayout && !!theme?.isPinkBlueFriendshipFrame);
+    const isDenimFriends = layout?.id === 'denim-friends' || (!hasSpecializedLayout && !!theme?.isDenimFriendsFrame);
+    const isReceipt = layout?.id === 'receipt-strip' || (!hasSpecializedLayout && !!theme?.isReceiptFrame);
+    const isMaroonPolaroid = layout?.id === 'maroon-polaroid' || (!hasSpecializedLayout && !!theme?.isMaroonPolaroidFrame);
+    const isGrungeChaos = layout?.id === 'grunge-chaos' || (!hasSpecializedLayout && !!theme?.isGrungeChaosFrame);
+    const isPlayfulBrown = layout?.id === 'playful-brown' || (!hasSpecializedLayout && !!theme?.isPlayfulBrownFrame);
+    const isPrettyMoments = layout?.id === 'pretty-moments' || (!hasSpecializedLayout && !!theme?.isPrettyMomentsFrame);
+
     // 0. Specialized Vintage Newspaper Frame
-    if (layout.id === 'vintage-newspaper' || theme.isNewspaperFrame) {
+    if (isNewspaper) {
       const bgImg = await loadImage('/frames/newspaper_breaking_news_bg.svg');
       if (bgImg) {
         ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
@@ -305,7 +331,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'scrapbook-story' || theme.isScrapbookFrame) {
+    if (isScrapbook) {
       ctx.save();
 
       // 1. Draw SVG Background (Dark textured background + red photostrip card + CAMERA text)
@@ -403,7 +429,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'bookmark-modern' || theme.isBookmarkFrame) {
+    if (isBookmark) {
       ctx.save();
 
       // 1. Draw the clean bookmark blue background
@@ -507,7 +533,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'music-day' || theme.isMusicDayFrame) {
+    if (isMusicDay) {
       ctx.save();
 
       // 1. Draw Playful Yellow & Orange Background
@@ -603,7 +629,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'pink-blue-friendship' || theme.isPinkBlueFriendshipFrame) {
+    if (isPinkBlueFriendship) {
       ctx.save();
 
       // 1. Draw Pink & Blue Friendship Background
@@ -701,7 +727,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'denim-friends' || theme.isDenimFriendsFrame) {
+    if (isDenimFriends) {
       ctx.save();
 
       // 1. Draw Denim + Polka-Dot Mats Background
@@ -800,7 +826,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'receipt-strip' || theme.isReceiptFrame) {
+    if (isReceipt) {
       ctx.save();
 
       // 1. Draw Background (Cream #fff9f1)
@@ -896,7 +922,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'maroon-polaroid' || theme.isMaroonPolaroidFrame) {
+    if (isMaroonPolaroid) {
       ctx.save();
 
       // 1. Draw Background (Cream #fff9f1)
@@ -992,7 +1018,7 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'grunge-chaos' || theme.isGrungeChaosFrame) {
+    if (isGrungeChaos) {
       ctx.save();
 
       // 1. Draw Background (Authentic White Paper)
@@ -1092,9 +1118,9 @@ export async function renderStripToCanvas({
       return;
     }
 
-    if (layout.id === 'playful-brown' || theme.isPlayfulBrownFrame || layout.id === 'pretty-moments' || theme.isPrettyMomentsFrame) {
+    if (isPlayfulBrown || isPrettyMoments) {
       ctx.save();
-      const isPlayful = layout.id === 'playful-brown' || theme.isPlayfulBrownFrame;
+      const isPlayful = isPlayfulBrown;
       const bgPath = isPlayful ? '/frames/playful_brown_bg.svg' : '/frames/pretty_moments_bg.svg';
       const overlayPath = isPlayful ? '/frames/playful_brown_overlay.svg' : '/frames/pretty_moments_overlay.svg';
 

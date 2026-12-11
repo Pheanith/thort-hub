@@ -177,17 +177,31 @@ export default function PhotoStripPreview({
 
   const isTwinVertical = isTwin && layout.id === '4-cut-vertical';
   const columnWidth = isTwinVertical ? 440 : baseWidth;
-  const isNewspaper = layout.id === 'vintage-newspaper' || theme.isNewspaperFrame;
-  const isScrapbook = layout.id === 'scrapbook-story' || theme.isScrapbookFrame;
-  const isBookmark = layout.id === 'bookmark-modern' || theme.isBookmarkFrame;
-  const isMaroonPolaroid = layout.id === 'maroon-polaroid' || theme.isMaroonPolaroidFrame;
-  const isReceipt = layout.id === 'receipt-strip' || theme.isReceiptFrame;
-  const isDenimFriends = layout.id === 'denim-friends' || theme.isDenimFriendsFrame;
-  const isMusicDay = layout.id === 'music-day' || theme.isMusicDayFrame;
-  const isPinkBlueFriendship = layout.id === 'pink-blue-friendship' || theme.isPinkBlueFriendshipFrame;
-  const isGrungeChaos = layout.id === 'grunge-chaos' || theme.isGrungeChaosFrame;
-  const isPlayfulBrown = layout.id === 'playful-brown' || theme.isPlayfulBrownFrame;
-  const isPrettyMoments = layout.id === 'pretty-moments' || theme.isPrettyMomentsFrame;
+  const specializedLayoutIds = new Set([
+    'vintage-newspaper',
+    'scrapbook-story',
+    'bookmark-modern',
+    'maroon-polaroid',
+    'receipt-strip',
+    'denim-friends',
+    'music-day',
+    'pink-blue-friendship',
+    'grunge-chaos',
+    'playful-brown',
+    'pretty-moments'
+  ]);
+  const hasSpecializedLayout = specializedLayoutIds.has(layout?.id);
+  const isNewspaper = layout?.id === 'vintage-newspaper' || (!hasSpecializedLayout && !!theme?.isNewspaperFrame);
+  const isScrapbook = layout?.id === 'scrapbook-story' || (!hasSpecializedLayout && !!theme?.isScrapbookFrame);
+  const isBookmark = layout?.id === 'bookmark-modern' || (!hasSpecializedLayout && !!theme?.isBookmarkFrame);
+  const isMaroonPolaroid = layout?.id === 'maroon-polaroid' || (!hasSpecializedLayout && !!theme?.isMaroonPolaroidFrame);
+  const isReceipt = layout?.id === 'receipt-strip' || (!hasSpecializedLayout && !!theme?.isReceiptFrame);
+  const isDenimFriends = layout?.id === 'denim-friends' || (!hasSpecializedLayout && !!theme?.isDenimFriendsFrame);
+  const isMusicDay = layout?.id === 'music-day' || (!hasSpecializedLayout && !!theme?.isMusicDayFrame);
+  const isPinkBlueFriendship = layout?.id === 'pink-blue-friendship' || (!hasSpecializedLayout && !!theme?.isPinkBlueFriendshipFrame);
+  const isGrungeChaos = layout?.id === 'grunge-chaos' || (!hasSpecializedLayout && !!theme?.isGrungeChaosFrame);
+  const isPlayfulBrown = layout?.id === 'playful-brown' || (!hasSpecializedLayout && !!theme?.isPlayfulBrownFrame);
+  const isPrettyMoments = layout?.id === 'pretty-moments' || (!hasSpecializedLayout && !!theme?.isPrettyMomentsFrame);
 
   const renderSingleStripColumn = (key = 'main') => {
     if (isPlayfulBrown || isPrettyMoments) {

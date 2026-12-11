@@ -176,10 +176,18 @@ export default function App() {
     return null;
   });
 
-  // Helper to adjust selected indices when layout changes
+  // Helper to adjust selected indices and sync matching theme when layout changes
   const handleLayoutChange = (newLayout) => {
     setCurrentLayout(newLayout);
+    const matchingTheme = THEMES.find((item) => item.id === `${newLayout.id}-theme`);
+    if (matchingTheme) {
+      setCurrentTheme(matchingTheme);
+    }
+    if (newLayout.id !== '4-cut-vertical') {
+      setIsTwin(false);
+    }
     const slots = newLayout.slots;
+    setTargetedSlot((prev) => (prev >= slots ? 0 : prev));
     const poolLen = allCapturedPhotos.length;
     if (poolLen === 0) {
       setSelectedIndices([]);
