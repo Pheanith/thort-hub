@@ -17,7 +17,10 @@ export const REAL_FRAME_DIMENSIONS = {
   'receipt-strip': { width: 576, height: 1728 },
   'denim-friends': { width: 576, height: 1728 },
   'music-day': { width: 576, height: 1728 },
-  'pink-blue-friendship': { width: 576, height: 1728 }
+  'pink-blue-friendship': { width: 576, height: 1728 },
+  'beige-red-modern': { width: 576, height: 1728 },
+  'newspaper-bookmark': { width: 576, height: 1728 },
+  'red-playful-friendship': { width: 576, height: 1728 }
 };
 
 // Newspaper Breaking News frame: viewBox 567x850.5 (3 slots: 2 top columns + 1 wide hero photo)
@@ -78,6 +81,27 @@ export const PINK_BLUE_FRIENDSHIP_SLOTS = [
   { id: 2, x: 90.25, y: 1219.48, w: 395.5, h: 293.77 }
 ];
 
+// Beige & Red Modern frame: viewBox 144x432 scaled ×4 = 576x1728 (3 tilted slots aligned to overlay mask holes + 6px bleed, top-left origin)
+export const BEIGE_RED_MODERN_SLOTS = [
+  { id: 0, x: 121.41, y: 123.88,  w: 356.65, h: 358.41, rotate: 4.25 },
+  { id: 1, x: 119.37, y: 658.07,  w: 346.08, h: 462.12, rotate: -4.60 },
+  { id: 2, x: 115.91, y: 1254.29, w: 323.40, h: 323.97, rotate: 2.22 }
+];
+
+// B&W Vintage Newspaper Couple Bookmark frame: viewBox 144x432 scaled ×4 = 576x1728 (3 straight slots)
+export const NEWSPAPER_BOOKMARK_SLOTS = [
+  { id: 0, x: 40.53, y: 476.00,  w: 494.94, h: 354.98 },
+  { id: 1, x: 40.53, y: 849.78,  w: 494.94, h: 354.22 },
+  { id: 2, x: 40.53, y: 1224.00, w: 494.94, h: 355.30 }
+];
+
+// Red Playful Friendship frame: viewBox 144x432 scaled ×4 = 576x1728 (3 custom-shaped cutout slots + 4px bleed)
+export const RED_PLAYFUL_FRIENDSHIP_SLOTS = [
+  { id: 0, x: 53.59, y: 38.69,  w: 470.27, h: 406.45 },
+  { id: 1, x: 53.59, y: 476.89, w: 469.39, h: 351.36 },
+  { id: 2, x: 53.59, y: 860.00, w: 469.72, h: 468.80 }
+];
+
 // Grunge Chaos frame: viewBox 567x850.5 (6 slots: 2 columns x 3 rows with authentic tilt angles)
 export const GRUNGE_CHAOS_SLOTS = [
   { id: 0, x: 34.12, y: 137.21, w: 242.7, h: 182.5, rotate: 0.67 },
@@ -135,6 +159,9 @@ export const getSlotAspectRatio = (layoutId, slotIndex = 0) => {
     'denim-friends': DENIM_FRIENDS_SLOTS,
     'music-day': MUSIC_DAY_SLOTS,
     'pink-blue-friendship': PINK_BLUE_FRIENDSHIP_SLOTS,
+    'beige-red-modern': BEIGE_RED_MODERN_SLOTS,
+    'newspaper-bookmark': NEWSPAPER_BOOKMARK_SLOTS,
+    'red-playful-friendship': RED_PLAYFUL_FRIENDSHIP_SLOTS,
     'grunge-chaos': GRUNGE_CHAOS_SLOTS,
     'playful-brown': PLAYFUL_COLLAGE_SLOTS,
     'pretty-moments': PLAYFUL_COLLAGE_SLOTS
@@ -217,6 +244,9 @@ export async function renderStripToCanvas({
       'denim-friends',
       'music-day',
       'pink-blue-friendship',
+      'beige-red-modern',
+      'newspaper-bookmark',
+      'red-playful-friendship',
       'grunge-chaos',
       'playful-brown',
       'pretty-moments'
@@ -227,6 +257,9 @@ export async function renderStripToCanvas({
     const isBookmark = layout?.id === 'bookmark-modern' || (!hasSpecializedLayout && !!theme?.isBookmarkFrame);
     const isMusicDay = layout?.id === 'music-day' || (!hasSpecializedLayout && !!theme?.isMusicDayFrame);
     const isPinkBlueFriendship = layout?.id === 'pink-blue-friendship' || (!hasSpecializedLayout && !!theme?.isPinkBlueFriendshipFrame);
+    const isBeigeRedModern = layout?.id === 'beige-red-modern' || (!hasSpecializedLayout && !!theme?.isBeigeRedModernFrame);
+    const isNewspaperBookmark = layout?.id === 'newspaper-bookmark' || (!hasSpecializedLayout && !!theme?.isNewspaperBookmarkFrame);
+    const isRedPlayfulFriendship = layout?.id === 'red-playful-friendship' || (!hasSpecializedLayout && !!theme?.isRedPlayfulFriendshipFrame);
     const isDenimFriends = layout?.id === 'denim-friends' || (!hasSpecializedLayout && !!theme?.isDenimFriendsFrame);
     const isReceipt = layout?.id === 'receipt-strip' || (!hasSpecializedLayout && !!theme?.isReceiptFrame);
     const isMaroonPolaroid = layout?.id === 'maroon-polaroid' || (!hasSpecializedLayout && !!theme?.isMaroonPolaroidFrame);
@@ -719,6 +752,298 @@ export async function renderStripToCanvas({
       ctx.fillStyle = '#ffffff';
       ctx.shadowColor = 'rgba(17, 41, 80, 0.65)';
       ctx.shadowBlur = 4;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);
+
+      ctx.restore();
+      return;
+    }
+
+    if (isBeigeRedModern) {
+      ctx.save();
+
+      // 1. Draw Beige & Red Modern Background
+      const bgImg = await loadImage('/frames/beige_red_modern_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#f0e6d6';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 3 tilted photo slots with top-left pivot clipping
+      for (let i = 0; i < BEIGE_RED_MODERN_SLOTS.length; i++) {
+        const slot = BEIGE_RED_MODERN_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.translate(slot.x, slot.y);
+        if (slot.rotate) {
+          ctx.rotate((slot.rotate * Math.PI) / 180);
+        }
+        ctx.beginPath();
+        ctx.rect(0, 0, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = 0;
+            let drawY = 0;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = -(drawW - slot.w) / 2;
+              drawY = 0;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = 0;
+              drawY = -(drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, slot.w, slot.h);
+
+          const centerX = slot.w / 2;
+          const centerY = slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '20px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 22);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw Beige & Red Modern torn-paper borders & decorative stickers overlay
+      const overlayImg = await loadImage('/frames/beige_red_modern_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 14px "Fredoka", sans-serif';
+      ctx.fillStyle = '#7c1910';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);
+
+      ctx.restore();
+      return;
+    }
+
+    if (isNewspaperBookmark) {
+      ctx.save();
+
+      // 1. Draw B&W Vintage Newspaper Bookmark Background
+      const bgImg = await loadImage('/frames/newspaper_bookmark_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#f2efe9';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 3 photo slots with clipping
+      for (let i = 0; i < NEWSPAPER_BOOKMARK_SLOTS.length; i++) {
+        const slot = NEWSPAPER_BOOKMARK_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '20px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 22);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw crisp vector newspaper typography & rules overlay
+      const overlayImg = await loadImage('/frames/newspaper_bookmark_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 13px "Fredoka", sans-serif';
+      ctx.fillStyle = '#1a1a1a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 22);
+
+      ctx.restore();
+      return;
+    }
+
+    if (isRedPlayfulFriendship) {
+      ctx.save();
+
+      // 1. Draw solid red background
+      const bgImg = await loadImage('/frames/red_playful_friendship_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#ff3131';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 3 photo slots (masked by the overlay's evenodd cloud/pill/flower cutouts)
+      for (let i = 0; i < RED_PLAYFUL_FRIENDSHIP_SLOTS.length; i++) {
+        const slot = RED_PLAYFUL_FRIENDSHIP_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '20px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 22);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw evenodd cutout mask + playful stickers & typography overlay
+      const overlayImg = await loadImage('/frames/red_playful_friendship_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 13px "Fredoka", sans-serif';
+      ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);

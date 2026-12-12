@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { X, RotateCw, Camera } from 'lucide-react';
 import DoodleCanvas from './DoodleCanvas';
-import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, RECEIPT_SLOTS, DENIM_FRIENDS_SLOTS, MUSIC_DAY_SLOTS, PINK_BLUE_FRIENDSHIP_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../../utils/canvasExport';
+import { getScaledPreviewDimensions, NEWSPAPER_SLOTS, SCRAPBOOK_SLOTS, BOOKMARK_SLOTS, MAROON_POLAROID_SLOTS, RECEIPT_SLOTS, DENIM_FRIENDS_SLOTS, MUSIC_DAY_SLOTS, PINK_BLUE_FRIENDSHIP_SLOTS, BEIGE_RED_MODERN_SLOTS, NEWSPAPER_BOOKMARK_SLOTS, RED_PLAYFUL_FRIENDSHIP_SLOTS, GRUNGE_CHAOS_SLOTS, PLAYFUL_COLLAGE_SLOTS } from '../../utils/canvasExport';
 import { formatBottomStationText, DEFAULT_STATION_CAPTION, getStationDateStr } from '../../utils/date';
 import { getThemeAssetUrls, areUrlsLoaded, preloadFrame } from '../../utils/framePreloader';
 
@@ -186,6 +186,9 @@ export default function PhotoStripPreview({
     'denim-friends',
     'music-day',
     'pink-blue-friendship',
+    'beige-red-modern',
+    'newspaper-bookmark',
+    'red-playful-friendship',
     'grunge-chaos',
     'playful-brown',
     'pretty-moments'
@@ -199,6 +202,9 @@ export default function PhotoStripPreview({
   const isDenimFriends = layout?.id === 'denim-friends' || (!hasSpecializedLayout && !!theme?.isDenimFriendsFrame);
   const isMusicDay = layout?.id === 'music-day' || (!hasSpecializedLayout && !!theme?.isMusicDayFrame);
   const isPinkBlueFriendship = layout?.id === 'pink-blue-friendship' || (!hasSpecializedLayout && !!theme?.isPinkBlueFriendshipFrame);
+  const isBeigeRedModern = layout?.id === 'beige-red-modern' || (!hasSpecializedLayout && !!theme?.isBeigeRedModernFrame);
+  const isNewspaperBookmark = layout?.id === 'newspaper-bookmark' || (!hasSpecializedLayout && !!theme?.isNewspaperBookmarkFrame);
+  const isRedPlayfulFriendship = layout?.id === 'red-playful-friendship' || (!hasSpecializedLayout && !!theme?.isRedPlayfulFriendshipFrame);
   const isGrungeChaos = layout?.id === 'grunge-chaos' || (!hasSpecializedLayout && !!theme?.isGrungeChaosFrame);
   const isPlayfulBrown = layout?.id === 'playful-brown' || (!hasSpecializedLayout && !!theme?.isPlayfulBrownFrame);
   const isPrettyMoments = layout?.id === 'pretty-moments' || (!hasSpecializedLayout && !!theme?.isPrettyMomentsFrame);
@@ -784,6 +790,446 @@ export default function PhotoStripPreview({
               fontWeight: 700,
               color: '#ffffff',
               textShadow: '0 1px 4px rgba(17, 41, 80, 0.65)',
+              pointerEvents: 'none',
+              zIndex: 4,
+              letterSpacing: '0.08em'
+            }}
+          >
+            {formatBottomStationText(caption, dateText)}
+          </div>
+        </div>
+      );
+    }
+
+    if (isBeigeRedModern) {
+      return (
+        <div
+          key={key}
+          className="photobooth-strip-column layout-beige-red-modern beige-red-modern-strip-column"
+          style={{
+            width: `${baseWidth}px`,
+            height: `${baseHeight}px`,
+            position: 'relative',
+            overflow: 'hidden',
+            backgroundColor: '#f0e6d6'
+          }}
+        >
+          {/* Layer 1: Beige & red modern textured background */}
+          <img
+            src="/frames/beige_red_modern_bg.svg"
+            alt="Beige & Red Modern Background"
+            className="beige-red-modern-bg-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}
+          />
+
+          {/* Layer 2: Interactive 3 Tilted Photo Slots */}
+          <div
+            className="beige-red-modern-slots-layer"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 2
+            }}
+          >
+            {BEIGE_RED_MODERN_SLOTS.map((slot, i) => {
+              const photoSrc = photos && photos[i];
+              const isTarget = activeSlotIndex === i;
+
+              return (
+                <div
+                  key={i}
+                  className={`strip-photo-card beige-red-modern-card-slot ${isTarget ? 'is-target-slot-highlight' : ''}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${slot.x}px`,
+                    top: `${slot.y}px`,
+                    width: `${slot.w}px`,
+                    height: `${slot.h}px`,
+                    transform: slot.rotate ? `rotate(${slot.rotate}deg)` : 'none',
+                    transformOrigin: '0 0',
+                    borderColor: isTarget ? '#0ea5e9' : 'transparent',
+                    borderWidth: '2px',
+                    borderStyle: 'solid',
+                    backgroundColor: '#ffffff',
+                    cursor: onSlotClick ? 'pointer' : 'default',
+                    overflow: 'hidden'
+                  }}
+                  onClick={onSlotClick ? () => onSlotClick(i) : undefined}
+                  title={onSlotClick ? `Slot ${i + 1} (Click to target for replacement)` : undefined}
+                >
+                  {photoSrc ? (
+                    <img
+                      src={photoSrc}
+                      alt={`Photobooth shot ${i + 1}`}
+                      className="photo-img"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        filter: activeFilter?.cssFilter || 'none',
+                        objectPosition: `center ${photoOffsets[i] !== undefined ? photoOffsets[i] : 50}%`
+                      }}
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="empty-photo-placeholder beige-red-modern-empty-placeholder">
+                      <span className="slot-corner-mark top-left">⌜</span>
+                      <span className="slot-corner-mark top-right">⌝</span>
+                      <span className="slot-corner-mark bottom-left">⌞</span>
+                      <span className="slot-corner-mark bottom-right">⌟</span>
+                      <div className="empty-camera-circle" style={{ width: '44px', height: '44px' }}>
+                        <Camera className="empty-slot-camera-icon" size={24} strokeWidth={1.5} />
+                      </div>
+                      <span className="empty-slot-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                        Pose {i + 1}
+                      </span>
+                    </div>
+                  )}
+
+                  {onSlotClick && (
+                    <div className={`mock-slot-num-badge ${isTarget ? 'target-glow' : ''}`}>
+                      <span>Slot {i + 1}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 3: Torn-paper borders & decorative stickers overlay */}
+          <img
+            src="/frames/beige_red_modern_overlay.svg"
+            alt="Beige & Red Modern Overlay"
+            className="beige-red-modern-overlay-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 3
+            }}
+          />
+
+          {/* Layer 4: Fixed Station Branding & Date */}
+          <div
+            className="beige-red-modern-user-caption"
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              left: 0,
+              width: '100%',
+              textAlign: 'center',
+              fontFamily: '"Fredoka", sans-serif',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#7c1910',
+              pointerEvents: 'none',
+              zIndex: 4,
+              letterSpacing: '0.08em'
+            }}
+          >
+            {formatBottomStationText(caption, dateText)}
+          </div>
+        </div>
+      );
+    }
+
+    if (isNewspaperBookmark) {
+      return (
+        <div
+          key={key}
+          className="photobooth-strip-column layout-newspaper-bookmark newspaper-bookmark-strip-column"
+          style={{
+            width: `${baseWidth}px`,
+            height: `${baseHeight}px`,
+            position: 'relative',
+            overflow: 'hidden',
+            backgroundColor: '#f2efe9'
+          }}
+        >
+          {/* Layer 1: Vintage paper texture background */}
+          <img
+            src="/frames/newspaper_bookmark_bg.svg"
+            alt="Newspaper Strip Background"
+            className="newspaper-bookmark-bg-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}
+          />
+
+          {/* Layer 2: Interactive 3 Photo Slots */}
+          <div
+            className="newspaper-bookmark-slots-layer"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 2
+            }}
+          >
+            {NEWSPAPER_BOOKMARK_SLOTS.map((slot, i) => {
+              const photoSrc = photos && photos[i];
+              const isTarget = activeSlotIndex === i;
+
+              return (
+                <div
+                  key={i}
+                  className={`strip-photo-card newspaper-bookmark-card-slot ${isTarget ? 'is-target-slot-highlight' : ''}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${slot.x}px`,
+                    top: `${slot.y}px`,
+                    width: `${slot.w}px`,
+                    height: `${slot.h}px`,
+                    borderColor: isTarget ? '#0ea5e9' : 'transparent',
+                    borderWidth: '2px',
+                    borderStyle: 'solid',
+                    backgroundColor: '#ffffff',
+                    cursor: onSlotClick ? 'pointer' : 'default',
+                    overflow: 'hidden'
+                  }}
+                  onClick={onSlotClick ? () => onSlotClick(i) : undefined}
+                  title={onSlotClick ? `Slot ${i + 1} (Click to target for replacement)` : undefined}
+                >
+                  {photoSrc ? (
+                    <img
+                      src={photoSrc}
+                      alt={`Photobooth shot ${i + 1}`}
+                      className="photo-img"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        filter: activeFilter?.cssFilter || 'none',
+                        objectPosition: `center ${photoOffsets[i] !== undefined ? photoOffsets[i] : 50}%`
+                      }}
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="empty-photo-placeholder newspaper-bookmark-empty-placeholder">
+                      <span className="slot-corner-mark top-left">⌜</span>
+                      <span className="slot-corner-mark top-right">⌝</span>
+                      <span className="slot-corner-mark bottom-left">⌞</span>
+                      <span className="slot-corner-mark bottom-right">⌟</span>
+                      <div className="empty-camera-circle" style={{ width: '44px', height: '44px' }}>
+                        <Camera className="empty-slot-camera-icon" size={24} strokeWidth={1.5} />
+                      </div>
+                      <span className="empty-slot-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                        Pose {i + 1}
+                      </span>
+                    </div>
+                  )}
+
+                  {onSlotClick && (
+                    <div className={`mock-slot-num-badge ${isTarget ? 'target-glow' : ''}`}>
+                      <span>Slot {i + 1}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 3: Vector newspaper typography & borders overlay */}
+          <img
+            src="/frames/newspaper_bookmark_overlay.svg"
+            alt="Newspaper Strip Overlay"
+            className="newspaper-bookmark-overlay-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 3
+            }}
+          />
+
+          {/* Layer 4: Fixed Station Branding & Date */}
+          <div
+            className="newspaper-bookmark-user-caption"
+            style={{
+              position: 'absolute',
+              bottom: '12px',
+              left: 0,
+              width: '100%',
+              textAlign: 'center',
+              fontFamily: '"Fredoka", sans-serif',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#1a1a1a',
+              pointerEvents: 'none',
+              zIndex: 4,
+              letterSpacing: '0.08em'
+            }}
+          >
+            {formatBottomStationText(caption, dateText)}
+          </div>
+        </div>
+      );
+    }
+
+    if (isRedPlayfulFriendship) {
+      return (
+        <div
+          key={key}
+          className="photobooth-strip-column layout-red-playful-friendship red-playful-friendship-strip-column"
+          style={{
+            width: `${baseWidth}px`,
+            height: `${baseHeight}px`,
+            position: 'relative',
+            overflow: 'hidden',
+            backgroundColor: '#ff3131'
+          }}
+        >
+          {/* Layer 1: Solid red background */}
+          <img
+            src="/frames/red_playful_friendship_bg.svg"
+            alt="Red Friendship Background"
+            className="red-playful-friendship-bg-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}
+          />
+
+          {/* Layer 2: Interactive 3 Photo Slots (masked by overlay cloud/pill/flower cutouts) */}
+          <div
+            className="red-playful-friendship-slots-layer"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 2
+            }}
+          >
+            {RED_PLAYFUL_FRIENDSHIP_SLOTS.map((slot, i) => {
+              const photoSrc = photos && photos[i];
+              const isTarget = activeSlotIndex === i;
+
+              return (
+                <div
+                  key={i}
+                  className={`strip-photo-card red-playful-friendship-card-slot ${isTarget ? 'is-target-slot-highlight' : ''}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${slot.x}px`,
+                    top: `${slot.y}px`,
+                    width: `${slot.w}px`,
+                    height: `${slot.h}px`,
+                    borderColor: isTarget ? '#0ea5e9' : 'transparent',
+                    borderWidth: '2px',
+                    borderStyle: 'solid',
+                    backgroundColor: '#ffffff',
+                    cursor: onSlotClick ? 'pointer' : 'default',
+                    overflow: 'hidden'
+                  }}
+                  onClick={onSlotClick ? () => onSlotClick(i) : undefined}
+                  title={onSlotClick ? `Slot ${i + 1} (Click to target for replacement)` : undefined}
+                >
+                  {photoSrc ? (
+                    <img
+                      src={photoSrc}
+                      alt={`Photobooth shot ${i + 1}`}
+                      className="photo-img"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        filter: activeFilter?.cssFilter || 'none',
+                        objectPosition: `center ${photoOffsets[i] !== undefined ? photoOffsets[i] : 50}%`
+                      }}
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="empty-photo-placeholder red-playful-friendship-empty-placeholder">
+                      <span className="slot-corner-mark top-left">⌜</span>
+                      <span className="slot-corner-mark top-right">⌝</span>
+                      <span className="slot-corner-mark bottom-left">⌞</span>
+                      <span className="slot-corner-mark bottom-right">⌟</span>
+                      <div className="empty-camera-circle" style={{ width: '44px', height: '44px' }}>
+                        <Camera className="empty-slot-camera-icon" size={24} strokeWidth={1.5} />
+                      </div>
+                      <span className="empty-slot-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                        Pose {i + 1}
+                      </span>
+                    </div>
+                  )}
+
+                  {onSlotClick && (
+                    <div className={`mock-slot-num-badge ${isTarget ? 'target-glow' : ''}`}>
+                      <span>Slot {i + 1}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 3: Evenodd cutout mask + playful stickers & typography overlay */}
+          <img
+            src="/frames/red_playful_friendship_overlay.svg"
+            alt="Red Friendship Overlay"
+            className="red-playful-friendship-overlay-img"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              pointerEvents: 'none',
+              zIndex: 3
+            }}
+          />
+
+          {/* Layer 4: Fixed Station Branding & Date */}
+          <div
+            className="red-playful-friendship-user-caption"
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              left: 0,
+              width: '100%',
+              textAlign: 'center',
+              fontFamily: '"Fredoka", sans-serif',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#ffffff',
               pointerEvents: 'none',
               zIndex: 4,
               letterSpacing: '0.08em'
