@@ -20,7 +20,8 @@ export const REAL_FRAME_DIMENSIONS = {
   'pink-blue-friendship': { width: 576, height: 1728 },
   'beige-red-modern': { width: 576, height: 1728 },
   'newspaper-bookmark': { width: 576, height: 1728 },
-  'red-playful-friendship': { width: 576, height: 1728 }
+  'red-playful-friendship': { width: 576, height: 1728 },
+  'blue-pixel-bookmark': { width: 576, height: 1728 }
 };
 
 // Newspaper Breaking News frame: viewBox 567x850.5 (3 slots: 2 top columns + 1 wide hero photo)
@@ -102,6 +103,14 @@ export const RED_PLAYFUL_FRIENDSHIP_SLOTS = [
   { id: 2, x: 53.59, y: 860.00, w: 469.72, h: 468.80 }
 ];
 
+// Blue White Playful Cute Pixel Bookmark frame: viewBox 141.75x425.25 scaled to 576x1728 (4 rounded slots)
+export const BLUE_PIXEL_BOOKMARK_SLOTS = [
+  { id: 0, x: 48.68, y: 263.27,  w: 477.95, h: 285.70, radius: 39.56 },
+  { id: 1, x: 48.68, y: 594.84,  w: 477.95, h: 285.71, radius: 39.56 },
+  { id: 2, x: 48.68, y: 923.83,  w: 477.95, h: 285.70, radius: 39.56 },
+  { id: 3, x: 48.68, y: 1267.33, w: 477.95, h: 285.71, radius: 39.56 }
+];
+
 // Grunge Chaos frame: viewBox 567x850.5 (6 slots: 2 columns x 3 rows with authentic tilt angles)
 export const GRUNGE_CHAOS_SLOTS = [
   { id: 0, x: 34.12, y: 137.21, w: 242.7, h: 182.5, rotate: 0.67 },
@@ -162,6 +171,7 @@ export const getSlotAspectRatio = (layoutId, slotIndex = 0) => {
     'beige-red-modern': BEIGE_RED_MODERN_SLOTS,
     'newspaper-bookmark': NEWSPAPER_BOOKMARK_SLOTS,
     'red-playful-friendship': RED_PLAYFUL_FRIENDSHIP_SLOTS,
+    'blue-pixel-bookmark': BLUE_PIXEL_BOOKMARK_SLOTS,
     'grunge-chaos': GRUNGE_CHAOS_SLOTS,
     'playful-brown': PLAYFUL_COLLAGE_SLOTS,
     'pretty-moments': PLAYFUL_COLLAGE_SLOTS
@@ -247,6 +257,7 @@ export async function renderStripToCanvas({
       'beige-red-modern',
       'newspaper-bookmark',
       'red-playful-friendship',
+      'blue-pixel-bookmark',
       'grunge-chaos',
       'playful-brown',
       'pretty-moments'
@@ -260,6 +271,7 @@ export async function renderStripToCanvas({
     const isBeigeRedModern = layout?.id === 'beige-red-modern' || (!hasSpecializedLayout && !!theme?.isBeigeRedModernFrame);
     const isNewspaperBookmark = layout?.id === 'newspaper-bookmark' || (!hasSpecializedLayout && !!theme?.isNewspaperBookmarkFrame);
     const isRedPlayfulFriendship = layout?.id === 'red-playful-friendship' || (!hasSpecializedLayout && !!theme?.isRedPlayfulFriendshipFrame);
+    const isBluePixelBookmark = layout?.id === 'blue-pixel-bookmark' || (!hasSpecializedLayout && !!theme?.isBluePixelBookmarkFrame);
     const isDenimFriends = layout?.id === 'denim-friends' || (!hasSpecializedLayout && !!theme?.isDenimFriendsFrame);
     const isReceipt = layout?.id === 'receipt-strip' || (!hasSpecializedLayout && !!theme?.isReceiptFrame);
     const isMaroonPolaroid = layout?.id === 'maroon-polaroid' || (!hasSpecializedLayout && !!theme?.isMaroonPolaroidFrame);
@@ -1044,6 +1056,106 @@ export async function renderStripToCanvas({
       const bottomText = formatBottomStationText(caption, dateText);
       ctx.font = '700 13px "Fredoka", sans-serif';
       ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);
+
+      ctx.restore();
+      return;
+    }
+
+    if (isBluePixelBookmark) {
+      ctx.save();
+
+      // 1. Draw light blue pixel background
+      const bgImg = await loadImage('/frames/blue_pixel_bookmark_bg.svg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#8dcded';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      // 2. Render each of the 4 rounded photo slots
+      for (let i = 0; i < BLUE_PIXEL_BOOKMARK_SLOTS.length; i++) {
+        const slot = BLUE_PIXEL_BOOKMARK_SLOTS[i];
+        const photoSrc = photos && photos[i];
+
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(slot.x, slot.y, slot.w, slot.h, slot.radius || 0);
+        } else {
+          ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        }
+        ctx.clip();
+
+        if (photoSrc) {
+          const img = await loadImage(photoSrc);
+          if (img) {
+            if (filter && filter.id !== 'none' && filter.canvasFilter && filter.canvasFilter !== 'none') {
+              ctx.filter = filter.canvasFilter;
+            }
+
+            const imgRatio = img.width / img.height;
+            const slotRatio = slot.w / slot.h;
+            let drawW = slot.w;
+            let drawH = slot.h;
+            let drawX = slot.x;
+            let drawY = slot.y;
+
+            const yPct = (photoOffsets && photoOffsets[i] !== undefined ? photoOffsets[i] : 50) / 100;
+
+            if (imgRatio > slotRatio) {
+              drawW = slot.h * imgRatio;
+              drawX = slot.x - (drawW - slot.w) / 2;
+              drawY = slot.y;
+            } else {
+              drawH = slot.w / imgRatio;
+              drawX = slot.x;
+              drawY = slot.y - (drawH - slot.h) * yPct;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+
+          const centerX = slot.x + slot.w / 2;
+          const centerY = slot.y + slot.h / 2;
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY - 8, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '20px system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📷', centerX, centerY - 8);
+
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+          ctx.fillText(`POSE ${i + 1}`, centerX, centerY + 22);
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw pixel frames, stickers & cute doodles overlay
+      const overlayImg = await loadImage('/frames/blue_pixel_bookmark_overlay.svg');
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, baseWidth, baseHeight);
+      }
+
+      // 4. Station branding text at bottom
+      const bottomText = formatBottomStationText(caption, dateText);
+      ctx.font = '700 13px "Fredoka", sans-serif';
+      ctx.fillStyle = '#1e3a5f';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(bottomText, baseWidth / 2, baseHeight - 20);

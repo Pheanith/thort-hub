@@ -294,6 +294,27 @@ export const THEMES = [
     isRedPlayfulFriendshipFrame: true,
     overlaySvg: '/frames/red_playful_friendship_overlay.svg',
     bgSvg: '/frames/red_playful_friendship_bg.svg'
+  },
+  {
+    id: 'blue-pixel-bookmark-theme',
+    category: 'bookmark',
+    name: 'Blue Pixel',
+    animeTitle: 'BLUE PIXEL',
+    characterName: 'Blue Pixel',
+    tagline: 'Playful blue & white pixel strip • 4 photos',
+    bg: '#8dcded',
+    cardBg: '#ffffff',
+    textColor: '#1e3a5f',
+    accentColor: '#3b82f6',
+    borderColor: '#1e3a5f',
+    stripBorder: '#1e3a5f',
+    description: 'Playful blue and white cute pixel bookmark with 4 rounded photo slots',
+    headerText: 'PIXEL STRIP',
+    headerSub: 'CUTE EDITION • 2026',
+    footerText: 'Stories Worth Keeping ★ 2026',
+    isBluePixelBookmarkFrame: true,
+    overlaySvg: '/frames/blue_pixel_bookmark_overlay.svg',
+    bgSvg: '/frames/blue_pixel_bookmark_bg.svg'
   }
 ];
 
@@ -407,6 +428,14 @@ export const LAYOUTS = [
     name: 'Red Friendship',
     description: 'Playful red shaped cutout strip (3 photos)',
     slots: 3,
+    aspectRatio: '1:3',
+    isTwinAvailable: false,
+  },
+  {
+    id: 'blue-pixel-bookmark',
+    name: 'Blue Pixel',
+    description: 'Playful blue & white pixel bookmark (4 photos)',
+    slots: 4,
     aspectRatio: '1:3',
     isTwinAvailable: false,
   }
